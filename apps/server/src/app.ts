@@ -28,9 +28,10 @@ export type Logger = {
 
 /**
  * 已下架的市场：启动时平掉残留持仓、退回挂单后标记 DELISTED。
- * （NVDA 曾在这里，现在作为可选的实时美股重新上架，种子会把它改回 ACTIVE）
+ * NVDA 曾在这里，现在作为可选的实时美股重新上架，种子会把它改回 ACTIVE。
+ * WOOF 是与 FIH 互换代码后的原 FIH（见迁移 20261222120000_swap_fih_woof）。
  */
-export const RETIRED_MARKETS: string[] = [];
+export const RETIRED_MARKETS = ['WOOF'];
 
 export interface CoreOptions {
   db: PrismaClient;

@@ -86,7 +86,7 @@ describe('ProceduralSource', () => {
   });
 
   it('stacked event volatility makes prices swing harder, not collapse to the floor', () => {
-    // FIH 级别：σ = 8、时间加速 60 倍，再叠加两个 ×10 事件（波动 ×100），无跳跃、无均值回归、无趋势
+    // 原 FIH 级别：σ = 8、时间加速 60 倍，再叠加两个 ×10 事件（波动 ×100），无跳跃、无均值回归、无趋势
     const wild = { ...params, volatility: D(8), timeScale: D(60), meanReversionSpeed: ZERO, jumpIntensity: ZERO, drift: ZERO };
     const finals: number[] = [];
     for (let seed = 1; seed <= 30; seed++) {

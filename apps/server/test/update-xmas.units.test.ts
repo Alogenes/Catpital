@@ -270,7 +270,7 @@ const fihDynamics = dynamicsSchema.parse(fihSeed.engine!.dynamics);
 
 describe('ProceduralSource dynamics', () => {
   it('seeded procedural markets all have a valid dynamics config', () => {
-    for (const code of ['MEOW', 'WOOF', 'FIH']) {
+    for (const code of ['MEOW', 'FIH']) {
       const m = (seedMarkets as Array<{ code: string; engine?: { dynamics?: unknown } }>).find((x) => x.code === code)!;
       expect(parseDynamics(m.engine?.dynamics), code).not.toBeNull();
     }

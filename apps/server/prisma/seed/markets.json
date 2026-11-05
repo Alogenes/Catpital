@@ -103,12 +103,12 @@
     }
   },
   {
-    "code": "WOOF",
-    "name": "汪汪币",
+    "code": "FIH",
+    "name": "小鱼干集团",
     "nameI18n": {
-      "zh-CN": "汪汪币",
-      "en-US": "WoofCoin",
-      "es-ES": "GuauCoin"
+      "zh-CN": "小鱼干集团",
+      "en-US": "Dried Fish Holdings",
+      "es-ES": "Pescaditos Secos Holding"
     },
     "kind": "CRYPTO",
     "dataSource": "PROCEDURAL",
@@ -204,110 +204,6 @@
         "maxExcite": "3"
       }
     }
-  },
-  {
-    "code": "FIH",
-    "name": "小鱼干集团",
-    "nameI18n": {
-      "zh-CN": "小鱼干集团",
-      "en-US": "Dried Fish Holdings",
-      "es-ES": "Pescaditos Secos Holding"
-    },
-    "kind": "STOCK",
-    "dataSource": "PROCEDURAL",
-    "tradingHours": {
-      "timezone": "UTC",
-      "sessions": []
-    },
-    "tickIntervalMs": 1000,
-    "tickSize": "0.01",
-    "lotSize": "1",
-    "minNotional": "10",
-    "maxLeverage": "20",
-    "maintenanceMarginRate": "0.01",
-    "makerFeeRate": "0.0003",
-    "takerFeeRate": "0.001",
-    "liquidationFeeRate": "0.002",
-    "initialPrice": "42",
-    "sortOrder": 3,
-    "engine": {
-      "drift": "0",
-      "volatility": "2.8",
-      "meanReversionSpeed": "5",
-      "jumpIntensity": "490",
-      "jumpMean": "0",
-      "jumpStdDev": "0.06",
-      "baseVolume": "600",
-      "volumeVolCoupling": "2.5",
-      "timeScale": "60",
-      "priceFloor": "0.01",
-      "impactLiquidity": "25000000000",
-      "impactCap": "0.0004",
-      "impactVolBoost": "1",
-      "impactDecaySec": 30,
-      "impactExponent": "0.8",
-      "dynamics": {
-        "anchorBand": "0.15",
-        "anchorDrift": "0.4",
-        "anchorDriftHalfLifeSec": "259200",
-        "regimes": [
-          {
-            "key": "calm",
-            "weight": "3",
-            "meanDurationSec": "480",
-            "volMult": "0.55",
-            "trendPerHour": "0",
-            "jumpMult": "0.3",
-            "wickMult": "0.3"
-          },
-          {
-            "key": "bull",
-            "weight": "2",
-            "meanDurationSec": "360",
-            "volMult": "0.9",
-            "trendPerHour": "0.2",
-            "jumpMult": "0.8",
-            "wickMult": "0.8"
-          },
-          {
-            "key": "bear",
-            "weight": "2",
-            "meanDurationSec": "360",
-            "volMult": "1",
-            "trendPerHour": "-0.2",
-            "jumpMult": "0.8",
-            "wickMult": "1"
-          },
-          {
-            "key": "chop",
-            "weight": "2",
-            "meanDurationSec": "300",
-            "volMult": "1.35",
-            "trendPerHour": "0",
-            "jumpMult": "1.2",
-            "wickMult": "2"
-          },
-          {
-            "key": "storm",
-            "weight": "1",
-            "meanDurationSec": "150",
-            "volMult": "2.4",
-            "trendPerHour": "0",
-            "jumpMult": "4",
-            "wickMult": "5"
-          }
-        ],
-        "volOfVol": "0.4",
-        "volMemorySec": "600",
-        "jumpExcite": "1",
-        "jumpExciteHalfLifeSec": "120",
-        "wicksPerHour": "8",
-        "wickSize": "0.02",
-        "wickMaxTicks": 2,
-        "maxExcite": "3"
-      }
-    },
-    "status": "ACTIVE"
   },
   {
     "code": "BTC",

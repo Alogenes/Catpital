@@ -15,7 +15,7 @@ describe('分档杠杆', () => {
     expect(maxLeverageForBudget(200, D(5_000))).toBe(200); // 救济金 5000 解锁后 200x
     expect(maxLeverageForBudget(200, D(10_000))).toBe(100);
     expect(maxLeverageForBudget(100, D(100_000))).toBe(50); // 100 万 × 50 = 500 万
-    expect(maxLeverageForBudget(20, D(1_460_000))).toBe(10); // 146 万本金在 FIH 最多 10x
+    expect(maxLeverageForBudget(20, D(1_460_000))).toBe(10); // 146 万本金在 20x 档位市场最多 10x
   });
 });
 

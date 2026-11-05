@@ -51,9 +51,9 @@ describe('broadcast embeds', () => {
   });
 
   it('whale pump / dump', () => {
-    const pump = broadcastEmbed('zh-CN', base('WHALE', 'broadcast.whalePump', { market: 'WOOF', pct: '1.2', priceBefore: '0.5', priceAfter: '0.506' }))!.toJSON();
+    const pump = broadcastEmbed('zh-CN', base('WHALE', 'broadcast.whalePump', { market: 'FIH', pct: '1.2', priceBefore: '0.5', priceAfter: '0.506' }))!.toJSON();
     expect([pump.color, pump.title]).toEqual([COLORS.mint, '🐋 大单拉盘！']);
-    const dump = broadcastEmbed('en-US', base('WHALE', 'broadcast.whaleDump', { market: 'WOOF', pct: '-1.2', priceBefore: '0.5', priceAfter: '0.494' }))!.toJSON();
+    const dump = broadcastEmbed('en-US', base('WHALE', 'broadcast.whaleDump', { market: 'FIH', pct: '-1.2', priceBefore: '0.5', priceAfter: '0.494' }))!.toJSON();
     expect([dump.color, dump.title]).toEqual([COLORS.blood, '🐋 Whale dump!']);
   });
 
