@@ -119,6 +119,32 @@ export interface QuestBoard {
   gift: 'locked-time' | 'locked-tasks' | 'preparing';
 }
 
+/** 管理面板：所有参与玩家的任务进度 */
+export interface QuestOverview {
+  phase: QuestPhase;
+  now: string;
+  /** 当前在架市场对应的任务（顺序与玩家任务页一致） */
+  quests: Array<Pick<QuestProgress, 'id' | 'market' | 'kind' | 'target' | 'param'>>;
+  total: number;
+  /** 每个任务有多少人完成 */
+  doneCount: Record<string, number>;
+  /** 全部完成的人数 */
+  allDone: number;
+  /** 活动期间在任务市场有过成交的玩家；完成数多的在前，其次按整体进度 */
+  users: Array<{
+    id: string;
+    username: string;
+    globalName: string | null;
+    completed: number;
+    allDone: boolean;
+    /** 整体进度 0–1（各任务进度比例的平均，单个任务最多算 1） */
+    score: number;
+    /** 活动期间最后一笔成交的时间（毫秒） */
+    lastActiveAt: number;
+    quests: QuestProgress[];
+  }>;
+}
+
 export function questPhase(now: Date): QuestPhase {
   const t = now.getTime();
   if (t < Date.parse(XMAS_EVENT.startsAt)) return 'upcoming';

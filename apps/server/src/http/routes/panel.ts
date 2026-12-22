@@ -144,6 +144,10 @@ export const panelRoutes =
       return r;
     });
 
+    // ---------------------------------------------------------------- 圣诞任务
+    /** 所有参与玩家的任务进度（只读） */
+    app.get('/quests', async () => core.quests.overview());
+
     // ---------------------------------------------------------------- 用户
     app.get('/users', async (req) => {
       const q = z.object({ q: z.string().trim().max(64).default('') }).parse(req.query);

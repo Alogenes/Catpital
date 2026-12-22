@@ -451,7 +451,8 @@
       "events": "Events",
       "users": "Users",
       "markets": "Markets",
-      "exchanges": "Exchanges"
+      "exchanges": "Exchanges",
+      "quests": "Quests"
     },
     "status": {
       "PENDING": "Pending",
@@ -538,6 +539,21 @@
       "confirm": "Click again to confirm",
       "none": "Nothing to review",
       "done": "Resolved"
+    },
+    "quests": {
+      "participants": "{{n}} players",
+      "allDone": "{{n}} finished all",
+      "refresh": "Refresh",
+      "empty": "Nobody has worked on the quests during the event yet",
+      "lastActive": "last fill {{time}}",
+      "overall": "Overall progress: average of each quest’s progress (finished quests count as full)",
+      "doneBy": "{{n}} finished",
+      "hint": "Only players with fills on quest markets during the event are listed; sorted by quests finished, then by overall progress. Click a row to see every quest.",
+      "phase": {
+        "upcoming": "Not started",
+        "active": "Running",
+        "ended": "Ended"
+      }
     }
   },
   "shop": {

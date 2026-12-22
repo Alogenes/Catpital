@@ -1,17 +1,20 @@
-import { D } from '@catpital/shared';
+import { D, type QuestOverview } from '@catpital/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { fmt, sanitizeDecimalInput } from '../../lib/format';
+import { questProgressView } from '../../lib/quests';
 import { errorText } from '../../i18n';
 import { useMarkets } from '../../stores/markets';
 import { useFeed } from '../../stores/feed';
 import { Modal } from '../common/Modal';
+import { codeLabel, mascotOf } from '../layout/MarketTabs';
 
 /**
  * 临时管理面板（只对后端 ADMIN_PANEL_USERS 白名单里的人可见；按需懒加载）。
  *   - 事件：方向、跳空幅度、波动放大、趋势强度、延迟、持续时间；标题留空 = 静默事件
  *   - 用户：搜索、新建、改余额、看持仓 / 挂单 / 流水、强平 / 撤单、设管理员、删除
+ *   - 圣诞任务：每个参与玩家的完成进度，点开看每个任务
  */
 
 interface PanelEvent {
@@ -60,12 +63,12 @@ function useNotify() {
 
 export default function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'events' | 'markets' | 'users' | 'exchanges'>('events');
+  const [tab, setTab] = useState<'events' | 'markets' | 'users' | 'quests' | 'exchanges'>('events');
   return (
     <Modal open={open} onClose={onClose} className="!max-w-3xl">
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-ink-800 bg-ink-900 px-5 py-3">
         <span className="text-lg font-black">🛠 {t('panel.title')}</span>
-        <div className="ml-3 flex gap-1.5">
+        <div className="ml-3 flex min-w-0 flex-wrap gap-1.5">
           <button className={chipBtn(tab === 'events')} onClick={() => setTab('events')} data-testid="panel-tab-events">
             📰 {t('panel.tabs.events')}
           </button>
@@ -75,6 +78,9 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
           <button className={chipBtn(tab === 'users')} onClick={() => setTab('users')} data-testid="panel-tab-users">
             👥 {t('panel.tabs.users')}
           </button>
+          <button className={chipBtn(tab === 'quests')} onClick={() => setTab('quests')} data-testid="panel-tab-quests">
+            🎄 {t('panel.tabs.quests')}
+          </button>
           <button className={chipBtn(tab === 'exchanges')} onClick={() => setTab('exchanges')} data-testid="panel-tab-exchanges">
             💱 {t('panel.tabs.exchanges')}
           </button>
@@ -83,8 +89,146 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
           ✕
         </button>
       </div>
-      <div className="p-5">{tab === 'events' ? <EventsTab /> : tab === 'markets' ? <MarketsTab /> : tab === 'exchanges' ? <ExchangesTab /> : <UsersTab />}</div>
+      <div className="p-5">
+        {tab === 'events' ? <EventsTab /> : tab === 'markets' ? <MarketsTab /> : tab === 'exchanges' ? <ExchangesTab /> : tab === 'quests' ? <QuestsTab /> : <UsersTab />}
+      </div>
     </Modal>
+  );
+}
+
+// =============================================================================
+// 圣诞任务：每个参与玩家的完成进度（只读）
+// =============================================================================
+
+function QuestsTab() {
+  const { t } = useTranslation();
+  const notify = useNotify();
+  const kinds = useMarkets((s) => s.list);
+  const [data, setData] = useState<QuestOverview | null>(null);
+  const [q, setQ] = useState('');
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    return api
+      .get<QuestOverview>('/panel/quests')
+      .then(setData)
+      .catch(notify)
+      .finally(() => setLoading(false));
+  }, [notify]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!data) return <p className="text-sm text-ink-400">…</p>;
+  const kindOf = (code: string) => kinds.find((m) => m.code === code)?.kind;
+  const label = (code: string) => codeLabel(code, kindOf(code));
+  const needle = q.trim().toLowerCase();
+  const rank = new Map(data.users.map((u, i) => [u.id, i + 1]));
+  const users = needle
+    ? data.users.filter((u) => u.id.includes(needle) || u.username.toLowerCase().includes(needle) || (u.globalName ?? '').toLowerCase().includes(needle))
+    : data.users;
+
+  return (
+    <div className="space-y-4" data-testid="panel-quests">
+      {/* 概况 */}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className={`chip ${data.phase === 'active' ? 'text-candy-mint' : 'text-ink-400'}`}>● {t(`panel.quests.phase.${data.phase}`)}</span>
+        <span className="chip" data-testid="panel-quests-participants">
+          👥 {t('panel.quests.participants', { n: data.users.length })}
+        </span>
+        <span className="chip text-candy-sun" data-testid="panel-quests-alldone">
+          🎁 {t('panel.quests.allDone', { n: data.allDone })}
+        </span>
+        <button className={`${btn} ml-auto bg-ink-800 text-ink-200`} disabled={loading} onClick={() => void load()} data-testid="panel-quests-refresh">
+          ↻ {t('panel.quests.refresh')}
+        </button>
+      </div>
+
+      {/* 每个任务有几人完成 */}
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {data.quests.map((qd) => (
+          <div key={qd.id} className="flex items-center gap-2 rounded-xl bg-ink-850 px-2.5 py-1.5 text-xs" title={t(`quests.items.${qd.id}.title`)}>
+            <span className="text-base">{mascotOf(qd.market, kindOf(qd.market))}</span>
+            <span className="min-w-0 flex-1 truncate">
+              <b className="font-mono">{label(qd.market)}</b> <span className="text-ink-400">{t(`quests.items.${qd.id}.title`)}</span>
+            </span>
+            <span className="shrink-0 font-mono font-black text-candy-mint" title={t('panel.quests.doneBy', { n: data.doneCount[qd.id] ?? 0 })}>
+              ✓ {data.doneCount[qd.id] ?? 0}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <input className={input} value={q} placeholder={t('panel.user.search')} onChange={(e) => setQ(e.target.value)} data-testid="panel-quests-search" />
+
+      {users.length === 0 ? (
+        <p className="text-sm text-ink-400">{t(data.users.length === 0 ? 'panel.quests.empty' : 'panel.empty')}</p>
+      ) : (
+        <ul className="divide-y divide-ink-800 overflow-hidden rounded-2xl bg-ink-850" data-testid="panel-quest-users">
+          {users.map((u) => {
+            const open = expanded === u.id;
+            const pct = Math.round(u.score * 100);
+            return (
+              <li key={u.id}>
+                <button
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-ink-800"
+                  onClick={() => setExpanded(open ? null : u.id)}
+                  aria-expanded={open}
+                  data-testid={`panel-quest-user-${u.id}`}
+                >
+                  <span className="w-6 shrink-0 text-center font-mono text-xs text-ink-500">{rank.get(u.id)}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold">
+                      {u.globalName ?? u.username} {u.allDone && <span className="chip ml-1 text-candy-sun">🎁</span>}
+                    </div>
+                    <div className="truncate font-mono text-[11px] text-ink-500">
+                      @{u.username} · {u.id} · {t('panel.quests.lastActive', { time: new Date(u.lastActiveAt).toLocaleString() })}
+                    </div>
+                  </div>
+                  <div className="w-32 shrink-0">
+                    <div className="mb-1 flex items-baseline justify-between font-mono text-xs">
+                      <span className={u.allDone ? 'font-black text-candy-sun' : 'font-bold'}>
+                        {u.completed} / {data.total}
+                      </span>
+                      <span className="text-[10px] text-ink-500" title={t('panel.quests.overall')}>
+                        {pct}%
+                      </span>
+                    </div>
+                    {/* 条 = 整体进度（做完的任务算满格），比单看完成数更能看出谁快做完了 */}
+                    <div className="h-1.5 overflow-hidden rounded-full bg-ink-800">
+                      <div className={`h-full rounded-full ${u.allDone ? 'bg-candy-sun' : 'bg-candy-mint'}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-ink-500">{open ? '▾' : '▸'}</span>
+                </button>
+                {open && (
+                  <ul className="grid gap-1 px-3 pb-3 sm:grid-cols-2" data-testid={`panel-quest-detail-${u.id}`}>
+                    {u.quests.map((p) => {
+                      const v = questProgressView(p);
+                      return (
+                        <li key={p.id} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs ${p.done ? 'bg-candy-mint/10' : 'bg-ink-900'}`}>
+                          <span>{mascotOf(p.market, kindOf(p.market))}</span>
+                          <span className="min-w-0 flex-1 truncate">
+                            <b className="font-mono">{label(p.market)}</b> {t(`quests.items.${p.id}.title`)}
+                          </span>
+                          <span className={`shrink-0 font-mono ${p.done ? 'font-black text-candy-mint' : 'text-ink-300'}`}>
+                            {p.done ? '✓ ' : ''}
+                            {v.text}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="text-[11px] text-ink-500">{t('panel.quests.hint')}</p>
+    </div>
   );
 }
 

@@ -9,6 +9,10 @@ let app: Awaited<ReturnType<typeof buildServer>>;
 let token: string;
 const P = '/api/v1';
 const A = '400000000000000001';
+const B = '400000000000000002';
+const BOSS = '626797305567248398'; // 管理面板只认硬编码的唯一管理员
+let tokenB: string;
+let tokenBoss: string;
 
 beforeAll(async () => {
   // 两个有任务的市场（MEOW：连续盈利平仓 3 次；FIH：杠杆 ≤ 5x 时单笔亏掉 50% 本金）
@@ -25,10 +29,13 @@ beforeAll(async () => {
     DEV_LOGIN: '1',
     NODE_ENV: 'test',
     DANMAKU_COOLDOWN_MS: 1000,
+    ADMIN_PANEL_USERS: `${BOSS}:boss`,
   });
   await app.ready();
   const res = await app.inject({ method: 'POST', url: `${P}/auth/dev`, payload: { userId: A, username: 'quester' } });
   token = res.json().token;
+  tokenB = (await app.inject({ method: 'POST', url: `${P}/auth/dev`, payload: { userId: B, username: 'rookie' } })).json().token;
+  tokenBoss = (await app.inject({ method: 'POST', url: `${P}/auth/dev`, payload: { userId: BOSS, username: 'boss' } })).json().token;
 });
 afterAll(async () => {
   await app.close();
@@ -38,11 +45,11 @@ afterAll(async () => {
 const auth = () => ({ authorization: `Bearer ${token}` });
 const board = async () => (await app.inject({ method: 'GET', url: `${P}/quests`, headers: auth() })).json();
 
-async function roundTrip(code: string, side: 'BUY' | 'SELL', entry: string, exit: string, leverage = 5) {
+async function roundTrip(code: string, side: 'BUY' | 'SELL', entry: string, exit: string, leverage = 5, user = A) {
   await h.tick(entry, code);
-  await h.core.orders.placeOrder(A, { market: code, side, type: 'MARKET', quantity: D(1), leverage: D(leverage) });
+  await h.core.orders.placeOrder(user, { market: code, side, type: 'MARKET', quantity: D(1), leverage: D(leverage) });
   await h.tick(exit, code);
-  await h.core.orders.closePosition(A, code);
+  await h.core.orders.closePosition(user, code);
 }
 
 describe('quests', () => {
@@ -88,6 +95,29 @@ describe('quests', () => {
     expect(b.gift).toBe('locked-time');
     const open = await app.inject({ method: 'POST', url: `${P}/quests/gift/open`, headers: auth() });
     expect(open.json()).toEqual({ gift: 'locked-time', opened: false });
+  });
+
+  it('admin overview lists every participant, most completed first', async () => {
+    await roundTrip('MEOW', 'BUY', '100', '101', 5, B); // B：一笔盈利平仓，连胜 1/3
+    const res = await app.inject({ method: 'GET', url: `${P}/panel/quests`, headers: { authorization: `Bearer ${tokenBoss}` } });
+    expect(res.statusCode).toBe(200);
+    const o = res.json();
+    expect(o.phase).toBe('active');
+    expect(o.quests.map((q: { id: string }) => q.id)).toEqual(['meow-streak', 'fih-loss']);
+    expect(o.total).toBe(2);
+    expect(o.allDone).toBe(1);
+    expect(o.doneCount).toEqual({ 'meow-streak': 1, 'fih-loss': 1 });
+    expect(o.users.map((u: { id: string }) => u.id)).toEqual([A, B]);
+    expect(o.users[0]).toMatchObject({ username: 'quester', completed: 2, allDone: true, score: 1 });
+    expect(o.users[1]).toMatchObject({ username: 'rookie', completed: 0, allDone: false });
+    expect(o.users[1].score).toBeCloseTo(1 / 3 / 2, 3);
+    expect(o.users[1].quests[0]).toMatchObject({ id: 'meow-streak', current: '1', done: false });
+    expect(o.users[1].lastActiveAt).toBeGreaterThan(0);
+    // 管理员自己没做任务，不出现在列表里；普通玩家访问和不存在的路由一样 404
+    expect(o.users.some((u: { id: string }) => u.id === BOSS)).toBe(false);
+    for (const tk of [token, tokenB]) {
+      expect((await app.inject({ method: 'GET', url: `${P}/panel/quests`, headers: { authorization: `Bearer ${tk}` } })).statusCode).toBe(404);
+    }
   });
 
   it('after the deadline: completion sticks, new trades no longer count, gift is a placeholder', async () => {

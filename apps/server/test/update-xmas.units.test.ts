@@ -381,6 +381,7 @@ describe('ProceduralSource dynamics', () => {
 // ---------------------------------------------------------------------------
 const dec = (v: string) => new Prisma.Decimal(v);
 const order = (o: Partial<QuestOrderRow>): QuestOrderRow => ({
+  userId: 'u',
   marketId: 'm',
   side: 'SELL',
   type: 'MARKET',
@@ -399,6 +400,7 @@ const order = (o: Partial<QuestOrderRow>): QuestOrderRow => ({
 const closeAt = (min: number, o: Partial<QuestOrderRow>) =>
   order({ closedQuantity: dec('1'), openedQuantity: dec('0'), filledAt: new Date(Date.UTC(2026, 11, 22, 10, min)), ...o });
 const position = (p: Partial<QuestPositionRow>): QuestPositionRow => ({
+  userId: 'u',
   marketId: 'm',
   side: 'LONG',
   status: 'CLOSED',

@@ -3,6 +3,7 @@ import {
   type Decimal,
   type QuestBoard,
   type QuestDef,
+  type QuestOverview,
   type QuestProgress,
   XMAS_EVENT,
   XMAS_QUESTS,
@@ -19,6 +20,7 @@ interface MarketLookup {
 }
 
 export type QuestOrderRow = {
+  userId: string;
   marketId: string;
   side: 'BUY' | 'SELL';
   type: 'MARKET' | 'LIMIT';
@@ -34,6 +36,7 @@ export type QuestOrderRow = {
   position: { leverage: Prisma.Decimal } | null;
 };
 export type QuestPositionRow = {
+  userId: string;
   marketId: string;
   side: 'LONG' | 'SHORT';
   status: 'OPEN' | 'CLOSED' | 'LIQUIDATED';
@@ -64,44 +67,8 @@ export class QuestService {
   async board(userId: string): Promise<QuestBoard> {
     const now = this.clock();
     const quests = this.activeQuests();
-    const from = new Date(XMAS_EVENT.startsAt);
-    const to = new Date(Math.min(Date.parse(XMAS_EVENT.endsAt), now.getTime() + 1));
-    const marketIds = [...new Set(quests.map((q) => q.marketId))];
-
-    const skip = now.getTime() < from.getTime() || marketIds.length === 0;
-    const [orders, positions]: [QuestOrderRow[], QuestPositionRow[]] = skip
-      ? [[], []]
-      : await Promise.all([
-            this.db.order.findMany({
-              where: { userId, status: 'FILLED', marketId: { in: marketIds }, filledAt: { gte: from, lt: to } },
-              select: {
-                marketId: true,
-                side: true,
-                type: true,
-                source: true,
-                liquidity: true,
-                fillPrice: true,
-                closedQuantity: true,
-                openedQuantity: true,
-                realizedPnl: true,
-                realizedRoe: true,
-                filledAt: true,
-                position: { select: { leverage: true } },
-              },
-            }),
-            this.db.position.findMany({
-              where: { userId, marketId: { in: marketIds }, closedAt: { gte: from, lt: to } },
-              select: { marketId: true, side: true, status: true, openedAt: true, closedAt: true, leverage: true },
-            }),
-          ]);
-
-    const progress = quests.map((q) =>
-      evaluate(
-        q,
-        orders.filter((o) => o.marketId === q.marketId),
-        positions.filter((p) => p.marketId === q.marketId),
-      ),
-    );
+    const { orders, positions } = await this.rows(quests, now, userId);
+    const progress = progressOf(quests, orders, positions);
     const completed = progress.filter((p) => p.done).length;
     const allDone = progress.length > 0 && completed === progress.length;
     return {
@@ -115,6 +82,110 @@ export class QuestService {
       gift: giftState(now, allDone),
     };
   }
+
+  /**
+   * 管理面板：活动期间在任务市场有过成交的所有玩家的进度。
+   * 一次查出窗口内全部成交 / 平仓再按人分组，不按人逐个查库。
+   */
+  async overview(): Promise<QuestOverview> {
+    const now = this.clock();
+    const quests = this.activeQuests();
+    const { orders, positions } = await this.rows(quests, now);
+    const ordersBy = groupBy(orders, (o) => o.userId);
+    const positionsBy = groupBy(positions, (p) => p.userId);
+    const ids = [...ordersBy.keys()];
+    const people = ids.length ? await this.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, username: true, globalName: true } }) : [];
+
+    const users = people.map((u) => {
+      const own = ordersBy.get(u.id) ?? [];
+      const progress = progressOf(quests, own, positionsBy.get(u.id) ?? []);
+      const completed = progress.filter((p) => p.done).length;
+      const score = progress.length ? progress.reduce((acc, p) => acc + ratioOf(p), 0) / progress.length : 0;
+      return {
+        id: u.id,
+        username: u.username,
+        globalName: u.globalName,
+        completed,
+        allDone: progress.length > 0 && completed === progress.length,
+        score: Math.round(score * 1000) / 1000,
+        lastActiveAt: own.reduce((t, o) => Math.max(t, o.filledAt?.getTime() ?? 0), 0),
+        quests: progress,
+      };
+    });
+    users.sort((a, b) => b.completed - a.completed || b.score - a.score || b.lastActiveAt - a.lastActiveAt);
+
+    return {
+      phase: questPhase(now),
+      now: now.toISOString(),
+      quests: quests.map((q) => ({ id: q.id, market: q.market, kind: q.kind, target: q.target, ...(q.param ? { param: q.param } : {}) })),
+      total: quests.length,
+      doneCount: Object.fromEntries(quests.map((q) => [q.id, users.filter((u) => u.quests.some((p) => p.id === q.id && p.done)).length])),
+      allDone: users.filter((u) => u.allDone).length,
+      users,
+    };
+  }
+
+  /** 活动窗口内（startsAt ≤ t < min(endsAt, now)）任务市场的成交与平仓；不传 userId = 所有人 */
+  private async rows(quests: Array<{ marketId: string }>, now: Date, userId?: string): Promise<{ orders: QuestOrderRow[]; positions: QuestPositionRow[] }> {
+    const from = new Date(XMAS_EVENT.startsAt);
+    const to = new Date(Math.min(Date.parse(XMAS_EVENT.endsAt), now.getTime() + 1));
+    const marketIds = [...new Set(quests.map((q) => q.marketId))];
+    if (now.getTime() < from.getTime() || marketIds.length === 0) return { orders: [], positions: [] };
+    const who = userId ? { userId } : {};
+    const [orders, positions] = await Promise.all([
+      this.db.order.findMany({
+        where: { ...who, status: 'FILLED', marketId: { in: marketIds }, filledAt: { gte: from, lt: to } },
+        select: {
+          userId: true,
+          marketId: true,
+          side: true,
+          type: true,
+          source: true,
+          liquidity: true,
+          fillPrice: true,
+          closedQuantity: true,
+          openedQuantity: true,
+          realizedPnl: true,
+          realizedRoe: true,
+          filledAt: true,
+          position: { select: { leverage: true } },
+        },
+      }),
+      this.db.position.findMany({
+        where: { ...who, marketId: { in: marketIds }, closedAt: { gte: from, lt: to } },
+        select: { userId: true, marketId: true, side: true, status: true, openedAt: true, closedAt: true, leverage: true },
+      }),
+    ]);
+    return { orders, positions };
+  }
+}
+
+function groupBy<T>(rows: T[], key: (r: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const r of rows) {
+    const k = key(r);
+    const list = out.get(k);
+    if (list) list.push(r);
+    else out.set(k, [r]);
+  }
+  return out;
+}
+
+function progressOf(quests: Array<QuestDef & { marketId: string }>, orders: QuestOrderRow[], positions: QuestPositionRow[]): QuestProgress[] {
+  return quests.map((q) =>
+    evaluate(
+      q,
+      orders.filter((o) => o.marketId === q.marketId),
+      positions.filter((p) => p.marketId === q.marketId),
+    ),
+  );
+}
+
+/** 单个任务的进度比例 0–1（做完算 1） */
+function ratioOf(p: QuestProgress): number {
+  if (p.done) return 1;
+  const target = Number(p.target);
+  return target > 0 ? Math.min(1, Math.max(0, Number(p.current) / target)) : 0;
 }
 
 const hasClose = (o: QuestOrderRow) => fromDb(o.closedQuantity).gt(0);

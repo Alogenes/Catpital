@@ -451,7 +451,8 @@
       "events": "Eventos",
       "users": "Usuarios",
       "markets": "Mercados",
-      "exchanges": "Cambios"
+      "exchanges": "Cambios",
+      "quests": "Misiones"
     },
     "status": {
       "PENDING": "Pendiente",
@@ -538,6 +539,21 @@
       "confirm": "Vuelve a pulsar para confirmar",
       "none": "No hay nada que revisar",
       "done": "Resuelto"
+    },
+    "quests": {
+      "participants": "{{n}} jugadores",
+      "allDone": "{{n}} con todo completado",
+      "refresh": "Actualizar",
+      "empty": "Nadie ha hecho misiones durante el evento todavía",
+      "lastActive": "última ejecución {{time}}",
+      "overall": "Progreso global: media del progreso de cada misión (las completadas cuentan entero)",
+      "doneBy": "{{n}} la han completado",
+      "hint": "Solo aparecen jugadores con operaciones en mercados de misiones durante el evento; orden por misiones completadas y luego por progreso global. Pulsa una fila para ver cada misión.",
+      "phase": {
+        "upcoming": "Sin empezar",
+        "active": "En curso",
+        "ended": "Terminado"
+      }
     }
   },
   "shop": {

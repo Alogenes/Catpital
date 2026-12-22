@@ -451,7 +451,8 @@
       "events": "事件",
       "users": "用户",
       "markets": "市场",
-      "exchanges": "兑换核对"
+      "exchanges": "兑换核对",
+      "quests": "圣诞任务"
     },
     "status": {
       "PENDING": "待触发",
@@ -538,6 +539,21 @@
       "confirm": "再点一次确认",
       "none": "没有待核对的兑换",
       "done": "已处理"
+    },
+    "quests": {
+      "participants": "参与 {{n}} 人",
+      "allDone": "全部完成 {{n}} 人",
+      "refresh": "刷新",
+      "empty": "还没有人在活动期间做过任务",
+      "lastActive": "最后成交 {{time}}",
+      "overall": "整体进度：各任务进度比例的平均（做完的算满）",
+      "doneBy": "{{n}} 人完成",
+      "hint": "只列出活动期间在任务市场有过成交的玩家；按完成数排序，完成数相同时按整体进度。点一行展开每个任务的进度。",
+      "phase": {
+        "upcoming": "未开始",
+        "active": "进行中",
+        "ended": "已截止"
+      }
     }
   },
   "shop": {
