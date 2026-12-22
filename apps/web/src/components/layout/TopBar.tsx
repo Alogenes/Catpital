@@ -1,4 +1,4 @@
-import { D, netWorth } from '@catpital/shared';
+import { D, netWorth, questEventVisible } from '@catpital/shared';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,18 +6,23 @@ import { useSettledValue } from '../../lib/rolling';
 import { sound } from '../../lib/sound';
 import { type WsStatus, realtime } from '../../lib/ws';
 import { useMarkets } from '../../stores/markets';
+import { OPEN_QUESTS_EVENT, serverNow, useQuests } from '../../stores/quests';
 import { useSession } from '../../stores/session';
 import { ResumeHistoryModal } from '../bankruptcy/ResumeHistoryModal';
 import { LeaderboardModal } from '../leaderboard/LeaderboardModal';
 import { MarketPickerModal } from './MarketPickerModal';
 import { Avatar } from '../common/Avatar';
+import { QuestsModal } from '../quests/QuestsModal';
 import { OPEN_SHOP_EVENT } from '../shop/openShop';
+import { SantaHat, XmasLights } from '../xmas/Decor';
 import { WalletPill } from './WalletPill';
 
 // 管理面板单独打包，只有白名单用户点开时才下载
 const AdminPanel = lazy(() => import('../admin/AdminPanel'));
 // 兑换商店同样按需加载
 const ExchangeShop = lazy(() => import('../shop/ExchangeShop'));
+
+type Modal = 'leaderboard' | 'history' | 'markets' | 'panel' | 'shop' | 'quests';
 
 export function TopBar({ onSettings }: { onSettings: () => void }) {
   const { t } = useTranslation();
@@ -28,7 +33,10 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
   const positions = useSession((s) => s.positions);
   const prices = useMarkets((s) => s.prices);
   const [ws, setWs] = useState<WsStatus>('connecting');
-  const [modal, setModal] = useState<null | 'leaderboard' | 'history' | 'markets' | 'panel' | 'shop'>(null);
+  const [modal, setModal] = useState<null | Modal>(null);
+  const questBoard = useQuests((s) => s.board);
+  // 限时活动入口：活动结束一周后自动隐藏
+  const questsVisible = questEventVisible(new Date(serverNow()));
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   // 点菜单外任意处关闭（header 有 backdrop-filter，内部 fixed 遮罩只能盖住 header，所以用文档级监听）
@@ -47,6 +55,16 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
     window.addEventListener(OPEN_SHOP_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SHOP_EVENT, onOpen);
   }, []);
+  // 圣诞任务：图表上的任务小标签等可以通过事件打开任务页
+  useEffect(() => {
+    const onOpen = () => setModal('quests');
+    window.addEventListener(OPEN_QUESTS_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_QUESTS_EVENT, onOpen);
+  }, []);
+  // 登录后拉一次任务进度（之后成交时由实时推送触发刷新）
+  useEffect(() => {
+    if (user?.id) void useQuests.getState().load();
+  }, [user?.id]);
 
   // 净值实时按最新价计算（同后端公式：B + locked + Σ(M + uPnL)）
   const nw = useMemo(
@@ -67,7 +85,7 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
   // 去抖后的净值：吸收持仓/钱包事件到达先后造成的瞬时偏差
   const nwSettled = useSettledValue(nw.toDecimalPlaces(2).toFixed());
   const inDebt = D(balance).lt(0);
-  const open = (m: 'leaderboard' | 'history' | 'markets' | 'panel' | 'shop') => {
+  const open = (m: Modal) => {
     sound.play('click');
     setModal(m);
   };
@@ -77,8 +95,12 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
 
   return (
     <header ref={headerRef} className="bento relative z-[100] flex items-center gap-2 px-2.5 py-1.5 md:gap-3 md:px-4 md:py-2">
+      <XmasLights />
       <div className="flex shrink-0 items-center gap-2">
-        <span className="animate-bob text-xl md:text-2xl">🐱</span>
+        <span className="relative animate-bob text-xl md:text-2xl">
+          🐱
+          <SantaHat className="-left-[3px] -top-[11px] h-[18px] w-[24px] -rotate-12 md:-top-[13px] md:h-[21px] md:w-[28px]" />
+        </span>
         <span className="hidden text-lg font-black tracking-wide md:inline">
           Cat<span className="bg-gradient-to-r from-candy-sun to-candy-pink bg-clip-text text-transparent">pital</span>
         </span>
@@ -99,6 +121,20 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
         <button className={navBtn} onClick={() => open('markets')} data-testid="open-markets">
           📊 <span className="hidden xl:inline">{t('nav.markets')}</span>
         </button>
+        {questsVisible && (
+          <button className={`${navBtn} relative`} onClick={() => open('quests')} data-testid="open-quests">
+            🎄 <span className="hidden xl:inline">{t('quests.nav')}</span>
+            {questBoard && (
+              <span
+                className={`absolute -right-2 -top-2 rounded-full border-2 border-ink-950 px-1.5 font-mono text-[10px] font-black leading-4 ${
+                  questBoard.allDone ? 'bg-candy-mint text-ink-950' : 'bg-candy-grape text-white'
+                }`}
+              >
+                {questBoard.completed}/{questBoard.total}
+              </span>
+            )}
+          </button>
+        )}
         {user?.panel && (
           <button className={navBtn} onClick={() => open('panel')} data-testid="open-panel">
             🛠 <span className="hidden xl:inline">{t('nav.admin')}</span>
@@ -187,6 +223,9 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
                 ['🏆', t('nav.leaderboard'), () => open('leaderboard')],
                 ['📜', t('nav.history'), () => open('history')],
                 ['📊', t('nav.markets'), () => open('markets')],
+                ...(questsVisible
+                  ? [['🎄', questBoard ? `${t('quests.nav')} · ${questBoard.completed}/${questBoard.total}` : t('quests.nav'), () => open('quests')]]
+                  : []),
                 ['⚙️', t('settings.title'), onSettings],
                 ...(user?.panel ? [['🛠', t('nav.admin'), () => open('panel')]] : []),
               ].map(([icon, label, action]) => (
@@ -209,6 +248,7 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
       <LeaderboardModal open={modal === 'leaderboard'} onClose={() => setModal(null)} />
       <ResumeHistoryModal open={modal === 'history'} onClose={() => setModal(null)} />
       <MarketPickerModal open={modal === 'markets'} onClose={() => setModal(null)} />
+      {questsVisible && <QuestsModal open={modal === 'quests'} onClose={() => setModal(null)} />}
       {modal === 'shop' && (
         <Suspense fallback={null}>
           <ExchangeShop open onClose={() => setModal(null)} />

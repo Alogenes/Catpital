@@ -1,13 +1,23 @@
 import { BinanceFeed } from './binance.js';
 import { FinnhubFeed } from './finnhub.js';
-import { AlphaVantageFeed, YahooFeed } from './polling.js';
+import { AlphaVantageFeed } from './polling.js';
+import { YahooFeed } from './yahoo.js';
 import type { FeedOptions, LiveFeed } from './types.js';
 
 type FeedFactory = (opts: FeedOptions) => LiveFeed;
 
 const factories = new Map<string, FeedFactory>([
   ['binance', (o) => new BinanceFeed(o)],
-  ['finnhub', (o) => new FinnhubFeed({ ...o, apiKey: o.apiKey ?? process.env.FINNHUB_API_KEY })],
+  [
+    'finnhub',
+    (o) => {
+      const apiKey = o.apiKey ?? process.env.FINNHUB_API_KEY;
+      // 没配 FINNHUB_API_KEY 时，美股代码（不带交易所前缀，如 NVDA）退回 Yahoo，同一个代码两边通用；
+      // 外汇（OANDA:EUR_USD）没有对应关系，仍然报错走降级行情
+      if (!apiKey && !o.symbol.includes(':')) return new YahooFeed(o);
+      return new FinnhubFeed({ ...o, apiKey });
+    },
+  ],
   ['yahoo', (o) => new YahooFeed(o)],
   ['alphavantage', (o) => new AlphaVantageFeed({ ...o, apiKey: o.apiKey ?? process.env.ALPHAVANTAGE_API_KEY })],
 ]);

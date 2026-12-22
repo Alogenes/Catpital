@@ -26,11 +26,11 @@
     "sortOrder": 1,
     "engine": {
       "drift": "0.05",
-      "volatility": "0.8",
-      "meanReversionSpeed": "2",
-      "jumpIntensity": "20",
-      "jumpMean": "-0.01",
-      "jumpStdDev": "0.04",
+      "volatility": "0.4",
+      "meanReversionSpeed": "15",
+      "jumpIntensity": "30",
+      "jumpMean": "0",
+      "jumpStdDev": "0.03",
       "baseVolume": "50",
       "volumeVolCoupling": "1.5",
       "timeScale": "60",
@@ -39,7 +39,67 @@
       "impactCap": "0.0004",
       "impactVolBoost": "1",
       "impactDecaySec": 25,
-      "impactExponent": "0.8"
+      "impactExponent": "0.8",
+      "dynamics": {
+        "anchorBand": "0.15",
+        "anchorDrift": "0.6",
+        "anchorDriftHalfLifeSec": "86400",
+        "regimes": [
+          {
+            "key": "calm",
+            "weight": "3",
+            "meanDurationSec": "480",
+            "volMult": "0.55",
+            "trendPerHour": "0",
+            "jumpMult": "0.3",
+            "wickMult": "0.3"
+          },
+          {
+            "key": "bull",
+            "weight": "2",
+            "meanDurationSec": "360",
+            "volMult": "0.9",
+            "trendPerHour": "0.04",
+            "jumpMult": "0.8",
+            "wickMult": "0.8"
+          },
+          {
+            "key": "bear",
+            "weight": "2",
+            "meanDurationSec": "360",
+            "volMult": "1",
+            "trendPerHour": "-0.04",
+            "jumpMult": "0.8",
+            "wickMult": "1"
+          },
+          {
+            "key": "chop",
+            "weight": "2",
+            "meanDurationSec": "300",
+            "volMult": "1.35",
+            "trendPerHour": "0",
+            "jumpMult": "1.2",
+            "wickMult": "2"
+          },
+          {
+            "key": "storm",
+            "weight": "1",
+            "meanDurationSec": "150",
+            "volMult": "2.4",
+            "trendPerHour": "0",
+            "jumpMult": "4",
+            "wickMult": "5"
+          }
+        ],
+        "volOfVol": "0.3",
+        "volMemorySec": "600",
+        "jumpExcite": "1",
+        "jumpExciteHalfLifeSec": "120",
+        "wicksPerHour": "4",
+        "wickSize": "0.006",
+        "wickMaxTicks": 2,
+        "maxExcite": "3"
+      }
     }
   },
   {
@@ -69,11 +129,11 @@
     "sortOrder": 2,
     "engine": {
       "drift": "0",
-      "volatility": "2.5",
-      "meanReversionSpeed": "10",
-      "jumpIntensity": "60",
+      "volatility": "1.75",
+      "meanReversionSpeed": "5",
+      "jumpIntensity": "105",
       "jumpMean": "0",
-      "jumpStdDev": "0.08",
+      "jumpStdDev": "0.06",
       "baseVolume": "20000",
       "volumeVolCoupling": "2",
       "timeScale": "60",
@@ -82,7 +142,67 @@
       "impactCap": "0.0004",
       "impactVolBoost": "1",
       "impactDecaySec": 20,
-      "impactExponent": "0.8"
+      "impactExponent": "0.8",
+      "dynamics": {
+        "anchorBand": "0.3",
+        "anchorDrift": "0.6",
+        "anchorDriftHalfLifeSec": "86400",
+        "regimes": [
+          {
+            "key": "calm",
+            "weight": "3",
+            "meanDurationSec": "480",
+            "volMult": "0.55",
+            "trendPerHour": "0",
+            "jumpMult": "0.3",
+            "wickMult": "0.3"
+          },
+          {
+            "key": "bull",
+            "weight": "2",
+            "meanDurationSec": "360",
+            "volMult": "0.9",
+            "trendPerHour": "0.12",
+            "jumpMult": "0.8",
+            "wickMult": "0.8"
+          },
+          {
+            "key": "bear",
+            "weight": "2",
+            "meanDurationSec": "360",
+            "volMult": "1",
+            "trendPerHour": "-0.12",
+            "jumpMult": "0.8",
+            "wickMult": "1"
+          },
+          {
+            "key": "chop",
+            "weight": "2",
+            "meanDurationSec": "300",
+            "volMult": "1.35",
+            "trendPerHour": "0",
+            "jumpMult": "1.2",
+            "wickMult": "2"
+          },
+          {
+            "key": "storm",
+            "weight": "1",
+            "meanDurationSec": "150",
+            "volMult": "2.4",
+            "trendPerHour": "0",
+            "jumpMult": "4",
+            "wickMult": "5"
+          }
+        ],
+        "volOfVol": "0.35",
+        "volMemorySec": "600",
+        "jumpExcite": "1",
+        "jumpExciteHalfLifeSec": "120",
+        "wicksPerHour": "6",
+        "wickSize": "0.012",
+        "wickMaxTicks": 2,
+        "maxExcite": "3"
+      }
     }
   },
   {
@@ -112,11 +232,11 @@
     "sortOrder": 3,
     "engine": {
       "drift": "0",
-      "volatility": "8",
-      "meanReversionSpeed": "100",
-      "jumpIntensity": "3000",
+      "volatility": "2.8",
+      "meanReversionSpeed": "5",
+      "jumpIntensity": "490",
       "jumpMean": "0",
-      "jumpStdDev": "0.12",
+      "jumpStdDev": "0.06",
       "baseVolume": "600",
       "volumeVolCoupling": "2.5",
       "timeScale": "60",
@@ -125,7 +245,67 @@
       "impactCap": "0.0004",
       "impactVolBoost": "1",
       "impactDecaySec": 30,
-      "impactExponent": "0.8"
+      "impactExponent": "0.8",
+      "dynamics": {
+        "anchorBand": "0.15",
+        "anchorDrift": "0.4",
+        "anchorDriftHalfLifeSec": "259200",
+        "regimes": [
+          {
+            "key": "calm",
+            "weight": "3",
+            "meanDurationSec": "480",
+            "volMult": "0.55",
+            "trendPerHour": "0",
+            "jumpMult": "0.3",
+            "wickMult": "0.3"
+          },
+          {
+            "key": "bull",
+            "weight": "2",
+            "meanDurationSec": "360",
+            "volMult": "0.9",
+            "trendPerHour": "0.2",
+            "jumpMult": "0.8",
+            "wickMult": "0.8"
+          },
+          {
+            "key": "bear",
+            "weight": "2",
+            "meanDurationSec": "360",
+            "volMult": "1",
+            "trendPerHour": "-0.2",
+            "jumpMult": "0.8",
+            "wickMult": "1"
+          },
+          {
+            "key": "chop",
+            "weight": "2",
+            "meanDurationSec": "300",
+            "volMult": "1.35",
+            "trendPerHour": "0",
+            "jumpMult": "1.2",
+            "wickMult": "2"
+          },
+          {
+            "key": "storm",
+            "weight": "1",
+            "meanDurationSec": "150",
+            "volMult": "2.4",
+            "trendPerHour": "0",
+            "jumpMult": "4",
+            "wickMult": "5"
+          }
+        ],
+        "volOfVol": "0.4",
+        "volMemorySec": "600",
+        "jumpExcite": "1",
+        "jumpExciteHalfLifeSec": "120",
+        "wicksPerHour": "8",
+        "wickSize": "0.02",
+        "wickMaxTicks": 2,
+        "maxExcite": "3"
+      }
     },
     "status": "ACTIVE"
   },
@@ -185,7 +365,17 @@
           "open": "17:00",
           "close": "17:00"
         }
-      ]
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-12-24",
+        "2027-12-31"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "13:00",
+        "2026-12-31": "13:00"
+      }
     },
     "tickIntervalMs": 1000,
     "tickSize": "0.00001",
@@ -206,6 +396,522 @@
       "volumeVolCoupling": "1",
       "timeScale": "10",
       "priceFloor": "0.5"
+    }
+  },
+  {
+    "code": "NVDA",
+    "name": "英伟达",
+    "nameI18n": {
+      "zh-CN": "英伟达",
+      "en-US": "NVIDIA",
+      "es-ES": "NVIDIA"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "finnhub",
+    "adapterSymbol": "NVDA",
+    "status": "ACTIVE",
+    "tradingHours": {
+      "timezone": "America/New_York",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:30",
+          "close": "16:00"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-11-25",
+        "2027-12-24"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "13:00",
+        "2027-11-26": "13:00"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.01",
+    "lotSize": "0.01",
+    "minNotional": "10",
+    "maxLeverage": "20",
+    "maintenanceMarginRate": "0.02",
+    "makerFeeRate": "0.0002",
+    "takerFeeRate": "0.0006",
+    "liquidationFeeRate": "0.002",
+    "initialPrice": "142.10",
+    "sortOrder": 20,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "AMD",
+    "name": "超威半导体",
+    "nameI18n": {
+      "zh-CN": "超威半导体",
+      "en-US": "AMD",
+      "es-ES": "AMD"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "finnhub",
+    "adapterSymbol": "AMD",
+    "status": "ACTIVE",
+    "tradingHours": {
+      "timezone": "America/New_York",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:30",
+          "close": "16:00"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-11-25",
+        "2027-12-24"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "13:00",
+        "2027-11-26": "13:00"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.01",
+    "lotSize": "0.01",
+    "minNotional": "10",
+    "maxLeverage": "20",
+    "maintenanceMarginRate": "0.02",
+    "makerFeeRate": "0.0002",
+    "takerFeeRate": "0.0006",
+    "liquidationFeeRate": "0.002",
+    "initialPrice": "499.52",
+    "sortOrder": 21,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "INTC",
+    "name": "英特尔",
+    "nameI18n": {
+      "zh-CN": "英特尔",
+      "en-US": "Intel",
+      "es-ES": "Intel"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "finnhub",
+    "adapterSymbol": "INTC",
+    "status": "ACTIVE",
+    "tradingHours": {
+      "timezone": "America/New_York",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:30",
+          "close": "16:00"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-11-25",
+        "2027-12-24"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "13:00",
+        "2027-11-26": "13:00"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.01",
+    "lotSize": "0.01",
+    "minNotional": "10",
+    "maxLeverage": "20",
+    "maintenanceMarginRate": "0.02",
+    "makerFeeRate": "0.0002",
+    "takerFeeRate": "0.0006",
+    "liquidationFeeRate": "0.002",
+    "initialPrice": "58.31",
+    "sortOrder": 22,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "SAN",
+    "name": "桑坦德银行",
+    "nameI18n": {
+      "zh-CN": "桑坦德银行",
+      "en-US": "Banco Santander",
+      "es-ES": "Banco Santander"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "yahoo",
+    "adapterSymbol": "SAN.MC",
+    "status": "ACTIVE",
+    "feedDelaySec": 900,
+    "tradingHours": {
+      "timezone": "Europe/Madrid",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:16",
+          "close": "17:50"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "14:20",
+        "2026-12-31": "14:20",
+        "2027-12-24": "14:20",
+        "2027-12-31": "14:20"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.001",
+    "lotSize": "1",
+    "minNotional": "10",
+    "maxLeverage": "5",
+    "maintenanceMarginRate": "0.08",
+    "makerFeeRate": "0.0004",
+    "takerFeeRate": "0.001",
+    "liquidationFeeRate": "0.003",
+    "initialPrice": "10.430",
+    "sortOrder": 30,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "BBVA",
+    "name": "西班牙对外银行",
+    "nameI18n": {
+      "zh-CN": "西班牙对外银行",
+      "en-US": "BBVA",
+      "es-ES": "BBVA"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "yahoo",
+    "adapterSymbol": "BBVA.MC",
+    "status": "ACTIVE",
+    "feedDelaySec": 900,
+    "tradingHours": {
+      "timezone": "Europe/Madrid",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:16",
+          "close": "17:50"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "14:20",
+        "2026-12-31": "14:20",
+        "2027-12-24": "14:20",
+        "2027-12-31": "14:20"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.01",
+    "lotSize": "1",
+    "minNotional": "10",
+    "maxLeverage": "5",
+    "maintenanceMarginRate": "0.08",
+    "makerFeeRate": "0.0004",
+    "takerFeeRate": "0.001",
+    "liquidationFeeRate": "0.003",
+    "initialPrice": "21.29",
+    "sortOrder": 31,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "ITX",
+    "name": "Inditex（Zara）",
+    "nameI18n": {
+      "zh-CN": "Inditex（Zara）",
+      "en-US": "Inditex (Zara)",
+      "es-ES": "Inditex (Zara)"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "yahoo",
+    "adapterSymbol": "ITX.MC",
+    "status": "ACTIVE",
+    "feedDelaySec": 900,
+    "tradingHours": {
+      "timezone": "Europe/Madrid",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:16",
+          "close": "17:50"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "14:20",
+        "2026-12-31": "14:20",
+        "2027-12-24": "14:20",
+        "2027-12-31": "14:20"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.01",
+    "lotSize": "1",
+    "minNotional": "10",
+    "maxLeverage": "5",
+    "maintenanceMarginRate": "0.08",
+    "makerFeeRate": "0.0004",
+    "takerFeeRate": "0.001",
+    "liquidationFeeRate": "0.003",
+    "initialPrice": "58.94",
+    "sortOrder": 32,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "IBE",
+    "name": "伊维尔德罗拉",
+    "nameI18n": {
+      "zh-CN": "伊维尔德罗拉",
+      "en-US": "Iberdrola",
+      "es-ES": "Iberdrola"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "yahoo",
+    "adapterSymbol": "IBE.MC",
+    "status": "ACTIVE",
+    "feedDelaySec": 900,
+    "tradingHours": {
+      "timezone": "Europe/Madrid",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:16",
+          "close": "17:50"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "14:20",
+        "2026-12-31": "14:20",
+        "2027-12-24": "14:20",
+        "2027-12-31": "14:20"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.01",
+    "lotSize": "1",
+    "minNotional": "10",
+    "maxLeverage": "5",
+    "maintenanceMarginRate": "0.08",
+    "makerFeeRate": "0.0004",
+    "takerFeeRate": "0.001",
+    "liquidationFeeRate": "0.003",
+    "initialPrice": "23.47",
+    "sortOrder": 33,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
+    }
+  },
+  {
+    "code": "TEF",
+    "name": "西班牙电信",
+    "nameI18n": {
+      "zh-CN": "西班牙电信",
+      "en-US": "Telefónica",
+      "es-ES": "Telefónica"
+    },
+    "kind": "STOCK",
+    "dataSource": "LIVE_API",
+    "adapterKey": "yahoo",
+    "adapterSymbol": "TEF.MC",
+    "status": "ACTIVE",
+    "feedDelaySec": 900,
+    "tradingHours": {
+      "timezone": "Europe/Madrid",
+      "sessions": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "open": "09:16",
+          "close": "17:50"
+        }
+      ],
+      "holidays": [
+        "2026-12-25",
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29"
+      ],
+      "earlyCloses": {
+        "2026-12-24": "14:20",
+        "2026-12-31": "14:20",
+        "2027-12-24": "14:20",
+        "2027-12-31": "14:20"
+      }
+    },
+    "tickIntervalMs": 1000,
+    "tickSize": "0.001",
+    "lotSize": "1",
+    "minNotional": "10",
+    "maxLeverage": "5",
+    "maintenanceMarginRate": "0.08",
+    "makerFeeRate": "0.0004",
+    "takerFeeRate": "0.001",
+    "liquidationFeeRate": "0.003",
+    "initialPrice": "3.604",
+    "sortOrder": 34,
+    "engine": {
+      "drift": "0",
+      "volatility": "0.35",
+      "jumpIntensity": "0",
+      "baseVolume": "100",
+      "volumeVolCoupling": "1",
+      "timeScale": "10",
+      "priceFloor": "0.01"
     }
   }
 ]

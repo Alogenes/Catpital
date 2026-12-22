@@ -139,7 +139,7 @@ const Btn = ({ children, onClick, tone, type = 'button', testId }: { children: R
     type={type}
     onClick={onClick}
     data-testid={testId}
-    className={`rounded-full px-3 py-1 font-bold transition-colors ${tone === 'primary' ? 'bg-candy-grape text-white shadow-[0_2px_0_0_#6b4bc4] hover:brightness-110' : 'bg-ink-800 text-ink-300 hover:bg-ink-700 hover:text-ink-100'}`}
+    className={`rounded-full px-3 py-1 font-bold transition-colors ${tone === 'primary' ? 'bg-candy-grape text-white shadow-[0_2px_0_0_rgb(var(--grape-deep))] hover:brightness-110' : 'bg-ink-800 text-ink-300 hover:bg-ink-700 hover:text-ink-100'}`}
   >
     {children}
   </button>

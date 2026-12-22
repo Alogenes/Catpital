@@ -38,7 +38,9 @@
     "news": "金融快讯",
     "noNews": "暂无快讯",
     "fallback": "模拟中",
-    "fallbackHint": "实时行情源暂时不可用，正在用模拟行情顶替，恢复后会平滑切回真实价格"
+    "fallbackHint": "实时行情源暂时不可用，正在用模拟行情顶替，恢复后会平滑切回真实价格",
+    "delayed": "延时 {{min}} 分钟",
+    "delayedHint": "交易所只免费提供延时 {{min}} 分钟的行情，这里显示的价格比真实盘面晚 {{min}} 分钟；交易时段也相应顺延"
   },
   "chart": {
     "candle": "K线",
@@ -324,7 +326,13 @@
     },
     "bgmOff": "关闭",
     "bgmSynth": "内置小调",
-    "bgmVolume": "音乐音量"
+    "bgmVolume": "音乐音量",
+    "theme": "皮肤",
+    "themes": {
+      "auto": "自动",
+      "xmas": "圣诞",
+      "classic": "经典"
+    }
   },
   "fx": {
     "liquidated": "斩 杀",
@@ -600,5 +608,85 @@
     "hint": "最近 24 小时的全服战报 · 👍 / 👎 再点一次撤回",
     "empty": "这 24 小时还很平静 · 等待第一位勇者 🐾",
     "open": "查看 24 小时动态"
+  },
+  "quests": {
+    "nav": "圣诞任务",
+    "title": "圣诞任务",
+    "subtitle": "在 {{deadline}} 前完成全部 {{total}} 个任务，跨年时解锁新年大礼包 🎁",
+    "countdown": "距截止还有 {{time}}",
+    "startsIn": "活动 {{time}} 后开始",
+    "countdownDays": "{{d}} 天 {{time}}",
+    "ended": "活动已截止，任务进度已锁定",
+    "done": "已完成",
+    "go": "去完成",
+    "progress": "已完成 {{done}} / {{total}}",
+    "note": "限时活动 · 只统计活动期间的成交与平仓 · 被强平的仓位不算",
+    "toastDone": "🎄 任务完成：{{title}}",
+    "toastAllDone": "🎁 全部圣诞任务完成！新年礼包会在跨年那一刻解锁",
+    "gift": {
+      "title": "新年大礼包",
+      "tap": "点一下试试",
+      "statusOpensIn": "{{time}} 后开启",
+      "statusPreparing": "已解锁 · 正在打包",
+      "statusExpired": "已过期",
+      "lockedTime": "还没到时间！任务都做完了，跨年那一刻再来拆（还有 {{time}}）",
+      "lockedTimeMissing": "时间还没到，而且还差 {{n}} 个任务没完成～（还有 {{time}}）",
+      "lockedTasks": "任务没能在截止前全部完成，这个礼包打不开了 😿",
+      "preparing": "恭喜！你有资格领取新年大礼包，礼物还在打包中，很快就到 🎁"
+    },
+    "items": {
+      "meow-streak": {
+        "title": "喵喵三连胜",
+        "desc": "在 {{code}} 连续盈利平仓 {{target}} 次（中间亏一笔或被强平就重新数）"
+      },
+      "woof-short": {
+        "title": "做空汪汪",
+        "desc": "在 {{code}} 开空单并盈利平仓 {{target}} 次"
+      },
+      "fih-loss": {
+        "title": "交学费",
+        "desc": "在 {{code}} 用不超过 {{param}}x 的杠杆，单笔亏掉投入本金的 {{target}}（自己平仓，被强平不算）"
+      },
+      "btc-maker": {
+        "title": "挂单的耐心",
+        "desc": "在 {{code}} 挂限价单，被动成交 {{target}} 次"
+      },
+      "eurusd-hold": {
+        "title": "沉住气",
+        "desc": "在 {{code}} 持仓满 {{param}} 分钟后再平仓（不能被强平）"
+      },
+      "nvda-volume": {
+        "title": "显卡大户",
+        "desc": "在 {{code}} 累计成交额达到 {{target}}"
+      },
+      "amd-roe": {
+        "title": "一击制胜",
+        "desc": "在 {{code}} 单笔平仓收益率达到 {{target}}"
+      },
+      "intc-both": {
+        "title": "多空双修",
+        "desc": "在 {{code}} 多单、空单各盈利平仓一笔"
+      },
+      "san-loss": {
+        "title": "割肉止血",
+        "desc": "在 {{code}} 用不超过 {{param}}x 的杠杆，单笔亏掉投入本金的 {{target}}（止损单触发也算，被强平不算）"
+      },
+      "bbva-trades": {
+        "title": "勤快的交易员",
+        "desc": "在 {{code}} 成交 {{target}} 笔订单"
+      },
+      "itx-leverage": {
+        "title": "时尚加杠杆",
+        "desc": "在 {{code}} 用不低于 {{param}}x 的杠杆开仓并安全平仓 {{target}} 次"
+      },
+      "ibe-loss": {
+        "title": "电量耗尽",
+        "desc": "在 {{code}} 用不超过 {{param}}x 的杠杆，单笔亏掉投入本金的 {{target}}（自己平仓，被强平不算）"
+      },
+      "tef-roundtrip": {
+        "title": "电话来回",
+        "desc": "在 {{code}} 完成 {{target}} 次完整的开仓 → 平仓"
+      }
+    }
   }
 }

@@ -9,7 +9,7 @@ import { sound } from '../../lib/sound';
 import { useMarkets } from '../../stores/markets';
 import { useSettings } from '../../stores/settings';
 import { Modal } from '../common/Modal';
-import { codeLabel, mascotOf } from './MarketTabs';
+import { RegionBadge, codeLabel, mascotOf } from './MarketTabs';
 
 /** 「更多市场」每页几个（以后市场多了靠翻页） */
 const PAGE_SIZE = 6;
@@ -137,7 +137,7 @@ export function MarketPickerModal({ open, onClose }: { open: boolean; onClose: (
           <button className="arcade-btn border-ink-950/60 bg-ink-800 px-4 py-2.5 text-sm text-ink-300" onClick={reset} data-testid="picker-reset">
             ↺ {t('picker.reset')}
           </button>
-          <button className="arcade-btn border-[#6b4bc4] bg-candy-grape py-2.5 text-sm text-white" onClick={save} data-testid="picker-save">
+          <button className="arcade-btn border-[rgb(var(--grape-deep))] bg-candy-grape py-2.5 text-sm text-white" onClick={save} data-testid="picker-save">
             ✓ {t('picker.save')}
           </button>
         </div>
@@ -208,7 +208,7 @@ function RowBody({
     <div
       className={`flex w-full items-center overflow-hidden rounded-2xl border-2 transition-all ${
         checked
-          ? 'border-candy-grape bg-candy-grape/15 shadow-[0_5px_0_0_#6b4bc4]'
+          ? 'border-candy-grape bg-candy-grape/15 shadow-[0_5px_0_0_rgb(var(--grape-deep))]'
           : 'border-ink-700/70 bg-ink-900/85 shadow-[0_4px_0_0_rgba(10,6,22,0.6)] hover:border-ink-500'
       } ${dimmed ? 'opacity-60' : ''} ${handle ? 'pl-1' : ''}`}
     >
@@ -230,7 +230,13 @@ function RowBody({
         </span>
         <span className="shrink-0 text-2xl">{mascotOf(m.code, m.kind)}</span>
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block truncate text-sm font-extrabold">{codeLabel(m.code, m.kind)}</span>
+          <span className="flex items-center gap-1 truncate text-sm font-extrabold">
+            {codeLabel(m.code, m.kind)}
+            <RegionBadge market={m} />
+            {Boolean(m.feedDelaySec) && (
+              <span className="rounded-full bg-candy-sky/15 px-1.5 text-[9px] font-bold text-candy-sky">⏱ {Math.round((m.feedDelaySec ?? 0) / 60)}m</span>
+            )}
+          </span>
           <span className="block truncate text-[11px] text-ink-400">{name}</span>
         </span>
         <span className="shrink-0 text-right font-mono text-xs tabular-nums">

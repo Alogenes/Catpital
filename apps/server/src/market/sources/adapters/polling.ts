@@ -1,11 +1,11 @@
-import { D, type Decimal, ZERO } from '@catpital/shared';
+import { D, ZERO } from '@catpital/shared';
 import { parseLosslessJson } from '../../../lib/losslessJson.js';
 import type { FeedOptions, FeedQuote, LiveFeed } from './types.js';
 
-/** 轮询型适配器基类：子类只需实现 fetchQuote() */
 /** 单次 HTTP 请求超时：外部接口卡住时不能拖住轮询（FallbackSource 会在断流后切到程序随机行情） */
 export const FEED_REQUEST_TIMEOUT_MS = 5_000;
 
+/** 轮询型适配器基类：子类只需实现 fetchQuote() */
 abstract class PollingFeed implements LiveFeed {
   abstract readonly key: string;
   private timer: NodeJS.Timeout | null = null;
@@ -42,37 +42,6 @@ abstract class PollingFeed implements LiveFeed {
     });
     if (!res.ok) throw new Error(`${this.key} HTTP ${res.status}`);
     return parseLosslessJson<T>(await res.text());
-  }
-}
-
-/**
- * Yahoo Finance 非官方 chart 接口（无需 key，适合美股/港股/A 股代码如 AAPL、0700.HK、600519.SS）。
- * 数字字段经无损解析保留原文字符串。成交量取 regularMarketVolume 的增量。
- */
-export class YahooFeed extends PollingFeed {
-  readonly key = 'yahoo';
-  private lastCumVolume: Decimal | null = null;
-
-  constructor(opts: FeedOptions) {
-    super(opts, 5_000);
-  }
-
-  protected async fetchQuote(): Promise<FeedQuote | null> {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(this.opts.symbol)}?interval=1m&range=1d`;
-    type Resp = {
-      chart: { result: Array<{ meta: { regularMarketPrice?: string; regularMarketVolume?: string; regularMarketTime?: string } }> | null };
-    };
-    const body = await this.getJson<Resp>(url);
-    const meta = body.chart.result?.[0]?.meta;
-    if (!meta?.regularMarketPrice) return null;
-    let volume = ZERO;
-    if (meta.regularMarketVolume) {
-      const cum = D(meta.regularMarketVolume);
-      if (this.lastCumVolume && cum.gte(this.lastCumVolume)) volume = cum.minus(this.lastCumVolume);
-      this.lastCumVolume = cum;
-    }
-    const ts = meta.regularMarketTime ? new Date(Number(meta.regularMarketTime) * 1000) : new Date();
-    return { price: D(meta.regularMarketPrice), volume, ts };
   }
 }
 

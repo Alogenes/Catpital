@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { BGM_OFF, BGM_SYNTH, bgm } from '../lib/bgm';
 import { sound } from '../lib/sound';
 import i18n, { detectLanguage } from '../i18n';
+import { type ResolvedTheme, type ThemeMode, applyTheme, resolveTheme } from '../lib/theme';
 
 export type ChartType = 'candle' | 'line' | 'area';
 export type Interval = 'M1' | 'M5' | 'M15' | 'H1' | 'D1';
@@ -24,6 +25,8 @@ export interface Settings {
   /** 顶部行情栏显示的市场代码（按顺序，1–5 个）；null = 默认前 5 个 */
   markets: string[] | null;
   /** 以下仅本地 */
+  /** 皮肤：auto = 圣诞季自动换圣诞皮肤 */
+  theme: ThemeMode;
   chartType: ChartType;
   interval: Interval;
 }
@@ -53,7 +56,7 @@ function writeLocal(s: Settings) {
 
 function defaults(): Settings {
   const lang = detectLanguage();
-  return { lang, vfx: true, bgmTrack: BGM_OFF, bgmVolume: 50, sfx: true, danmaku: true, redUp: lang.startsWith('zh'), volume: 70, degenUnlock: false, markets: null, chartType: 'candle', interval: 'M1' };
+  return { lang, vfx: true, bgmTrack: BGM_OFF, bgmVolume: 50, sfx: true, danmaku: true, redUp: lang.startsWith('zh'), volume: 70, degenUnlock: false, markets: null, theme: 'auto', chartType: 'candle', interval: 'M1' };
 }
 
 /** 把设置作用到运行时：语言、涨跌色、音频 */
@@ -61,6 +64,7 @@ function apply(s: Settings) {
   if (i18n.language !== s.lang) void i18n.changeLanguage(s.lang);
   document.documentElement.lang = s.lang;
   document.documentElement.dataset.redUp = String(s.redUp);
+  applyTheme(s.theme);
   sound.setVolume(s.volume);
   sound.setSfx(s.sfx);
   bgm.set(s.bgmTrack, s.bgmVolume);
@@ -69,6 +73,9 @@ function apply(s: Settings) {
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 /** 防抖期间累积的云端改动：连续改不同的设置时，前面的改动不会被后面的覆盖掉 */
 let pendingCloud: Record<string, unknown> = {};
+
+/** 当前实际生效的皮肤（auto 已按日期解析） */
+export const useResolvedTheme = (): ResolvedTheme => useSettings((s) => resolveTheme(s.theme));
 
 interface SettingsStore extends Settings {
   update(patch: Partial<Settings>): void;

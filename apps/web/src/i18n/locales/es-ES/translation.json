@@ -38,7 +38,9 @@
     "news": "Última hora",
     "noNews": "Todavía no hay noticias",
     "fallback": "Simulado",
-    "fallbackHint": "La fuente en directo no está disponible y se usan precios simulados. Los precios reales volverán poco a poco cuando se recupere"
+    "fallbackHint": "La fuente en directo no está disponible y se usan precios simulados. Los precios reales volverán poco a poco cuando se recupere",
+    "delayed": "Retraso {{min}} min",
+    "delayedHint": "La bolsa solo ofrece cotizaciones gratuitas con {{min}} minutos de retraso, así que el precio va {{min}} minutos por detrás del mercado real; el horario se desplaza en consecuencia"
   },
   "chart": {
     "candle": "Velas",
@@ -324,7 +326,13 @@
     },
     "bgmOff": "Desactivada",
     "bgmSynth": "Melodía integrada",
-    "bgmVolume": "Volumen de la música"
+    "bgmVolume": "Volumen de la música",
+    "theme": "Tema",
+    "themes": {
+      "auto": "Auto",
+      "xmas": "Navidad",
+      "classic": "Clásico"
+    }
   },
   "fx": {
     "liquidated": "LIQUIDADO",
@@ -600,5 +608,85 @@
     "hint": "Reportes de todo el servidor de las últimas 24 horas · vuelve a pulsar 👍 / 👎 para quitarlo",
     "empty": "Todo tranquilo estas 24 horas · esperando al primer gato valiente 🐾",
     "open": "Ver las últimas 24 horas"
+  },
+  "quests": {
+    "nav": "Misiones navideñas",
+    "title": "Misiones de Navidad",
+    "subtitle": "Completa las {{total}} misiones antes del {{deadline}} para desbloquear el regalo de Año Nuevo a medianoche 🎁",
+    "countdown": "Quedan {{time}}",
+    "startsIn": "Empieza en {{time}}",
+    "countdownDays": "{{d}} d {{time}}",
+    "ended": "El evento ha terminado; el progreso queda fijado",
+    "done": "Hecha",
+    "go": "Ir",
+    "progress": "{{done}} / {{total}} completadas",
+    "note": "Evento por tiempo limitado · solo cuentan las operaciones y cierres durante el evento · las liquidaciones no cuentan",
+    "toastDone": "🎄 Misión completada: {{title}}",
+    "toastAllDone": "🎁 ¡Todas las misiones de Navidad completadas! El regalo de Año Nuevo se desbloquea a medianoche",
+    "gift": {
+      "title": "Regalo de Año Nuevo",
+      "tap": "Pruébalo",
+      "statusOpensIn": "Se abre en {{time}}",
+      "statusPreparing": "Desbloqueado · envolviéndose",
+      "statusExpired": "Caducado",
+      "lockedTime": "¡Todavía no! Ya has completado las misiones: vuelve a medianoche para abrirlo (quedan {{time}})",
+      "lockedTimeMissing": "Aún no es la hora y te faltan {{n}} misiones (quedan {{time}})",
+      "lockedTasks": "Las misiones no se completaron antes del plazo, así que este regalo no se puede abrir 😿",
+      "preparing": "¡Enhorabuena! Tienes derecho al regalo de Año Nuevo; aún lo estamos envolviendo y llegará pronto 🎁"
+    },
+    "items": {
+      "meow-streak": {
+        "title": "Triple miau",
+        "desc": "Cierra {{target}} operaciones seguidas con beneficio en {{code}} (una pérdida o una liquidación reinicia la cuenta)"
+      },
+      "woof-short": {
+        "title": "Corto al perrito",
+        "desc": "Abre cortos en {{code}} y cierra {{target}} con beneficio"
+      },
+      "fih-loss": {
+        "title": "Pagar la novatada",
+        "desc": "Con apalancamiento de hasta {{param}}x, pierde el {{target}} del margen en una sola operación de {{code}} (ciérrala tú; las liquidaciones no cuentan)"
+      },
+      "btc-maker": {
+        "title": "Paciencia de maker",
+        "desc": "Consigue que {{target}} órdenes límite en {{code}} se ejecuten como maker"
+      },
+      "eurusd-hold": {
+        "title": "Pulso firme",
+        "desc": "Mantén una posición en {{code}} {{param}} minutos antes de cerrarla (sin liquidación)"
+      },
+      "nvda-volume": {
+        "title": "Ballena de GPUs",
+        "desc": "Alcanza un volumen total de {{target}} en {{code}}"
+      },
+      "amd-roe": {
+        "title": "Un solo disparo",
+        "desc": "Cierra una operación de {{code}} con al menos un {{target}} de rentabilidad"
+      },
+      "intc-both": {
+        "title": "En los dos sentidos",
+        "desc": "Cierra un largo y un corto en {{code}}, ambos con beneficio"
+      },
+      "san-loss": {
+        "title": "Cortar pérdidas",
+        "desc": "Con apalancamiento de hasta {{param}}x, pierde el {{target}} del margen en una sola operación de {{code}} (el stop loss cuenta; las liquidaciones no)"
+      },
+      "bbva-trades": {
+        "title": "Trader incansable",
+        "desc": "Consigue {{target}} órdenes ejecutadas en {{code}}"
+      },
+      "itx-leverage": {
+        "title": "Apalancamiento a la moda",
+        "desc": "Abre {{code}} con al menos {{param}}x de apalancamiento y ciérralo sin liquidación {{target}} veces"
+      },
+      "ibe-loss": {
+        "title": "Sin batería",
+        "desc": "Con apalancamiento de hasta {{param}}x, pierde el {{target}} del margen en una sola operación de {{code}} (ciérrala tú; las liquidaciones no cuentan)"
+      },
+      "tef-roundtrip": {
+        "title": "Llamada y vuelta",
+        "desc": "Completa {{target}} ciclos completos de apertura → cierre en {{code}}"
+      }
+    }
   }
 }

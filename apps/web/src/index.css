@@ -7,6 +7,46 @@
   --c-up: 61 220 151;
   --c-down: 255 92 122;
   color-scheme: dark;
+  /* 主题色板（"R G B"，供 Tailwind 的 ink-* / candy-grape 使用，支持 /透明度） */
+  --ink-950: 19 14 36;
+  --ink-900: 29 22 51;
+  --ink-850: 36 27 63;
+  --ink-800: 44 34 73;
+  --ink-700: 58 46 96;
+  --ink-600: 76 62 124;
+  --ink-500: 116 102 168;
+  --ink-400: 157 146 204;
+  --ink-300: 195 185 232;
+  --ink-200: 226 219 247;
+  --ink-100: 251 247 255;
+  --grape: 167 123 255;
+  /* 主按钮的"厚底"阴影色 */
+  --grape-deep: 107 75 196;
+  /* 分时 / 面积图的线色（不能用红 / 绿，免得和涨跌色混淆） */
+  --chart-line: 167 123 255;
+  --page-bg: #17112b;
+}
+
+/*
+ * 🎄 圣诞主题：深松林夜色 + 蔓越莓红强调色 + 金色点缀。
+ * 只换色板和背景，布局完全不变；涨跌色（--c-up / --c-down）保持不变，避免和行情颜色混淆。
+ */
+:root[data-theme='xmas'] {
+  --ink-950: 6 20 24;
+  --ink-900: 11 31 37;
+  --ink-850: 15 39 45;
+  --ink-800: 20 49 56;
+  --ink-700: 31 68 76;
+  --ink-600: 44 90 99;
+  --ink-500: 93 138 146;
+  --ink-400: 143 181 187;
+  --ink-300: 189 216 219;
+  --ink-200: 224 239 240;
+  --ink-100: 248 253 253;
+  --grape: 214 58 85;
+  --grape-deep: 140 29 51;
+  --chart-line: 255 209 102;
+  --page-bg: #081a1f;
 }
 /*
  * 顶部 / 底部安全区：
@@ -34,7 +74,7 @@ html,
 /* 夜空紫底 + 两团柔光 + 极淡的猫爪印（内联 SVG，不请求外部资源） */
 body {
   min-height: 100%;
-  background-color: #17112b;
+  background-color: var(--page-bg);
   background-image:
     radial-gradient(1100px 560px at 8% -12%, rgba(167, 123, 255, 0.28), transparent 62%),
     radial-gradient(900px 520px at 108% 4%, rgba(255, 111, 174, 0.18), transparent 60%),
@@ -47,6 +87,15 @@ body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* 圣诞：松林夜空 + 红 / 金两团暖光 + 极淡的雪花纹理 */
+:root[data-theme='xmas'] body {
+  background-image:
+    radial-gradient(1100px 560px at 8% -12%, rgba(214, 58, 85, 0.26), transparent 62%),
+    radial-gradient(900px 520px at 108% 4%, rgba(255, 209, 102, 0.16), transparent 60%),
+    radial-gradient(800px 500px at 50% 120%, rgba(61, 220, 151, 0.14), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.05' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M30 18v24M18 30h24M21.5 21.5l17 17M38.5 21.5l-17 17'/%3E%3Cpath d='M88 74v18M79 83h18M81.6 76.6l12.8 12.8M94.4 76.6l-12.8 12.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* 输入框仍可正常选中 / 编辑文字（金额、限价、弹幕、管理面板） */
@@ -105,7 +154,7 @@ input[type='range'].lev-slider {
   appearance: none;
   height: 10px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--lev-color) var(--lev-pct), #2c2249 var(--lev-pct));
+  background: linear-gradient(90deg, var(--lev-color) var(--lev-pct), rgb(var(--ink-800)) var(--lev-pct));
   outline: none;
 }
 input[type='range'].lev-slider::-webkit-slider-thumb {
@@ -132,7 +181,7 @@ input[type='range'].lev-slider::-moz-range-thumb {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3a2e60;
+  background: rgb(var(--ink-700));
   border-radius: 4px;
 }
 ::-webkit-scrollbar-track {
@@ -143,8 +192,115 @@ input[type='range'].lev-slider::-moz-range-thumb {
   .animate-shake,
   .animate-wiggle,
   .animate-marquee,
-  .animate-bob {
+  .animate-bob,
+  .animate-giftFloat,
+  .xmas-bulb {
     animation: none !important;
+  }
+  .snowfall {
+    display: none;
+  }
+}
+
+/* ---------------- 🎄 圣诞装饰 ---------------- */
+
+/* 下雪：固定在页面最底层（卡片后面），不挡点击 */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: var(--o, 0.7);
+  filter: blur(var(--b, 0px));
+  animation: snowfall var(--d, 12s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -12px, 0);
+  }
+  50% {
+    transform: translate3d(var(--sway, 20px), 50vh, 0);
+  }
+  to {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
+
+/* 顶栏上沿的一串彩灯 */
+.xmas-lights {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -5px;
+  height: 14px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.xmas-lights::before {
+  /* 电线 */
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 3px;
+  height: 6px;
+  border-bottom: 1.5px solid rgba(20, 60, 40, 0.9);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.xmas-bulb {
+  position: relative;
+  width: 7px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 0 8px 2px var(--bulb);
+  animation: twinkle 1.6s ease-in-out var(--tw, 0s) infinite;
+}
+.xmas-bulb::before {
+  content: '';
+  position: absolute;
+  left: 1.5px;
+  top: -3px;
+  width: 4px;
+  height: 3px;
+  border-radius: 1px;
+  background: #2b3b33;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    filter: brightness(1.1);
+  }
+  50% {
+    opacity: 0.45;
+    filter: brightness(0.7);
+    box-shadow: 0 0 2px 0 var(--bulb);
+  }
+}
+
+/* 新年礼包的蝴蝶结丝带光泽 */
+.gift-sheen {
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: sheen 3.5s ease-in-out infinite;
+}
+@keyframes sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
   }
 }
 

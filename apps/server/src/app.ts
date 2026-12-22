@@ -18,6 +18,7 @@ import { OrderService } from './trading/orderService.js';
 import { RiskEngine } from './trading/risk/riskEngine.js';
 import { TradeExecutor } from './trading/tradeExecutor.js';
 import { UserService } from './users/userService.js';
+import { QuestService } from './quests/questService.js';
 
 export type Logger = {
   info: (obj: unknown, msg?: string) => void;
@@ -25,8 +26,11 @@ export type Logger = {
   error: (obj: unknown, msg?: string) => void;
 };
 
-/** 已下架的市场：启动时平掉残留持仓、退回挂单后标记 DELISTED（NVDA 已换成 EURUSD） */
-export const RETIRED_MARKETS = ['NVDA'];
+/**
+ * 已下架的市场：启动时平掉残留持仓、退回挂单后标记 DELISTED。
+ * （NVDA 曾在这里，现在作为可选的实时美股重新上架，种子会把它改回 ACTIVE）
+ */
+export const RETIRED_MARKETS: string[] = [];
 
 export interface CoreOptions {
   db: PrismaClient;
@@ -80,6 +84,8 @@ export function createCore({ db, bus, economy, log, clock = () => new Date(), sk
     log,
     clock,
   );
+  /** 限时活动：圣诞任务（按成交记录实时计算进度） */
+  const quests = new QuestService(db, markets, clock);
   let baselineTimer: NodeJS.Timeout | null = null;
 
   return {
@@ -105,6 +111,7 @@ export function createCore({ db, bus, economy, log, clock = () => new Date(), sk
     settlement,
     admin,
     exchange,
+    quests,
     /** 加载市场与风控索引（不启动定时器） */
     async init() {
       await markets.load();

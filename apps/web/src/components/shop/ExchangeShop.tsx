@@ -113,7 +113,7 @@ export default function ExchangeShop({ open, onClose }: { open: boolean; onClose
 
   const seg = (active: boolean) =>
     `flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-bold transition-colors ${
-      active ? 'bg-candy-grape text-white shadow-[0_2px_0_0_#6b4bc4]' : 'text-ink-400 hover:text-ink-100'
+      active ? 'bg-candy-grape text-white shadow-[0_2px_0_0_rgb(var(--grape-deep))]' : 'text-ink-400 hover:text-ink-100'
     }`;
 
   return (

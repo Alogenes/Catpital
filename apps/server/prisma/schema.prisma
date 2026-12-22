@@ -308,6 +308,8 @@ model Market {
   /// LIVE_API 模式：适配器 key（"binance" | "yahoo" | "alphavantage"）与外部代码
   adapterKey    String?
   adapterSymbol String?
+  /// 外部行情的交易所延时（秒），只用于前端提示"延时 15 分钟"；0 = 实时
+  feedDelaySec  Int     @default(0)
 
   /// 交易时段：{ timezone: "Asia/Shanghai", sessions: [{ days:[1..5], open:"09:30", close:"15:00" }] }
   /// 空数组 = 7x24（加密市场）
@@ -378,6 +380,9 @@ model MarketEngineConfig {
   /// 冲击后短暂的波动率放大倍数，线性衰减
   impactVolBoost      Decimal   @default(1) @db.Decimal(36, 8)
   impactDecaySec      Int       @default(20)
+  /// 行情"性格"（市况切换 / 随机波动率 / 跳跃聚集 / 插针），JSON 结构见 market/sources/dynamics.ts；
+  /// null = 旧的单一随机过程。只由行情自身的随机数驱动，不读取任何玩家持仓或订单
+  dynamics            Json?
   // ---- 运行时覆盖（由定时事件写入，事件结束复原）----
   driftOverride       Decimal   @default(0) @db.Decimal(36, 8)
   volMultiplier       Decimal   @default(1) @db.Decimal(36, 8)

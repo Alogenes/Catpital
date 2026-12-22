@@ -70,7 +70,7 @@ export function LeaderboardModal({
   }, [open, period, board, page]);
 
   const seg = (active: boolean) =>
-    `flex-1 rounded-full py-1.5 text-sm font-bold transition-colors ${active ? "bg-candy-grape text-white shadow-[0_2px_0_0_#6b4bc4]" : "text-ink-400 hover:text-ink-100"}`;
+    `flex-1 rounded-full py-1.5 text-sm font-bold transition-colors ${active ? "bg-candy-grape text-white shadow-[0_2px_0_0_rgb(var(--grape-deep))]" : "text-ink-400 hover:text-ink-100"}`;
   const meOnPage = data?.entries.some((e) => e.userId === me);
   // 列表按返回数据自己的榜单类型格式化：切换榜单、新数据还没到时不会把净值显示成百分比
   const shown = data?.board ?? board;

@@ -30,6 +30,10 @@ export class FallbackSource implements PriceSource {
   private emitted: Decimal;
   private startedAt: number | null = null;
   private recoveringSince: number | null = null;
+  /** 上一次被采样的时间：休市 / 暂停期间引擎不采样，重新开市时据此识别出"刚恢复" */
+  private lastSampleAt: number | null = null;
+  /** 最近一次休市后重新开市的时间：从这一刻起重新给外部源 staleMs 的宽限，不会一开盘就因为隔夜没成交被判断流 */
+  private resumedAt: number | null = null;
   private overrides: SourceOverrides | null = null;
   private readonly startupTimeoutMs: number;
   private readonly staleMs: number;
@@ -75,9 +79,15 @@ export class FallbackSource implements PriceSource {
   sample(now: Date): Quote | null {
     const nowMs = now.getTime();
     this.startedAt ??= nowMs;
+    if (this.lastSampleAt !== null && nowMs - this.lastSampleAt > this.staleMs) this.resumedAt = nowMs;
+    this.lastSampleAt = nowMs;
 
     if (this.mode === 'live') {
-      const silentTooLong = this.live.lastQuoteAt === null ? nowMs - this.startedAt >= this.startupTimeoutMs : !this.liveFresh(nowMs);
+      const at = this.live.lastQuoteAt;
+      const silentTooLong =
+        at === null
+          ? nowMs - Math.max(this.startedAt, this.resumedAt ?? 0) >= this.startupTimeoutMs
+          : nowMs - Math.max(at, this.resumedAt ?? 0) >= this.staleMs;
       if (!silentTooLong) {
         const q = this.live.sample(now);
         if (q) this.emitted = q.price;

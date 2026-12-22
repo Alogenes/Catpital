@@ -13,6 +13,8 @@ export interface FeedQuote {
  */
 export interface LiveFeed {
   readonly key: string;
+  /** 多久没有新报价算断流（FallbackSource 据此切到模拟行情）；不填用默认 20 秒。轮询慢的源应调大 */
+  readonly staleMs?: number;
   start(onQuote: (q: FeedQuote) => void, onError: (err: unknown) => void): Promise<void>;
   stop(): Promise<void>;
 }

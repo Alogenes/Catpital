@@ -4,20 +4,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 「猫咪街机」夜空紫：替代原先压抑的纯黑。数字越小越亮
-        ink: {
-          950: '#130e24',
-          900: '#1d1633',
-          850: '#241b3f',
-          800: '#2c2249',
-          700: '#3a2e60',
-          600: '#4c3e7c',
-          500: '#7466a8',
-          400: '#9d92cc',
-          300: '#c3b9e8',
-          200: '#e2dbf7',
-          100: '#fbf7ff',
-        },
+        // 「猫咪街机」夜空紫：替代原先压抑的纯黑。数字越小越亮。
+        // 色值在 index.css 的 CSS 变量里（:root 默认紫色，[data-theme='xmas'] 换成圣诞松林配色）
+        ink: Object.fromEntries(
+          [950, 900, 850, 800, 700, 600, 500, 400, 300, 200, 100].map((k) => [k, `rgb(var(--ink-${k}) / <alpha-value>)`]),
+        ),
         // 涨跌色由 CSS 变量决定（红涨绿跌 / 绿涨红跌 可切换）
         up: 'rgb(var(--c-up) / <alpha-value>)',
         down: 'rgb(var(--c-down) / <alpha-value>)',
@@ -27,12 +18,13 @@ export default {
           mint: '#3ddc97',
           sun: '#ffd166',
           sky: '#6ec8ff',
-          grape: '#a77bff',
+          // 主强调色（选中态、主按钮）：跟随主题
+          grape: 'rgb(var(--grape) / <alpha-value>)',
           peach: '#ff9f6e',
         },
         gold: '#ffd166',
         blood: '#ff3b5c',
-        accent: '#a77bff',
+        accent: 'rgb(var(--grape) / <alpha-value>)',
       },
       fontFamily: {
         // 圆体优先，贴合休闲风；不加载任何外部字体（Discord CSP）
@@ -60,6 +52,16 @@ export default {
         flashUp: { '0%': { backgroundColor: 'rgb(var(--c-up) / 0.35)' }, '100%': { backgroundColor: 'transparent' } },
         flashDown: { '0%': { backgroundColor: 'rgb(var(--c-down) / 0.35)' }, '100%': { backgroundColor: 'transparent' } },
         bob: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-2px)' } },
+        // 礼包：点了打不开时左右摇晃
+        giftShake: {
+          '0%,100%': { transform: 'rotate(0deg)' },
+          '15%': { transform: 'rotate(-9deg) translateY(-4px)' },
+          '30%': { transform: 'rotate(8deg) translateY(-6px)' },
+          '45%': { transform: 'rotate(-6deg) translateY(-3px)' },
+          '60%': { transform: 'rotate(4deg)' },
+          '75%': { transform: 'rotate(-2deg)' },
+        },
+        giftFloat: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
       },
       animation: {
         shake: 'shake 0.5s ease-in-out 2',
@@ -70,6 +72,8 @@ export default {
         flashUp: 'flashUp 0.6s ease-out',
         flashDown: 'flashDown 0.6s ease-out',
         bob: 'bob 2.4s ease-in-out infinite',
+        giftShake: 'giftShake 0.6s ease-in-out',
+        giftFloat: 'giftFloat 3.2s ease-in-out infinite',
       },
     },
   },

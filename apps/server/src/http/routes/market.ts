@@ -26,6 +26,8 @@ export const marketRoutes =
         dataSource: m.dataSource,
         /** 外部行情市场：live = 真实报价，fallback = 外部源不可用、临时用程序随机行情；程序随机市场为 null */
         feed: core.markets.feedMode(m.id),
+        /** 交易所延时（秒）：0 = 实时；马德里股票经 Yahoo 是 900（15 分钟） */
+        feedDelaySec: m.feedDelaySec,
         status: m.status,
         open: isMarketOpen(m.tradingHours, now),
         tradingHours: m.tradingHours,

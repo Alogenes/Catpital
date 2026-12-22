@@ -53,6 +53,11 @@ export class LiveSource implements PriceSource {
     return this.emitted;
   }
 
+  /** 外部源自己声明的断流阈值（轮询慢的源更长）；未声明为 undefined */
+  get staleMs(): number | undefined {
+    return this.feed.staleMs;
+  }
+
   setOverrides(_: SourceOverrides) {}
 
   /** 最近一次外部报价（不含事件冲击层）；从未收到为 null */

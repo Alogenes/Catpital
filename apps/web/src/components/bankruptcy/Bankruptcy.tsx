@@ -206,7 +206,7 @@ export function ResumeModal() {
           >
             {copied ? t('bankruptcy.copied') : t('bankruptcy.copyLink')}
           </button>
-          <button className="arcade-btn flex-1 border-[#6b4bc4] bg-accent py-2 text-sm text-white" onClick={close} data-testid="resume-rebirth">
+          <button className="arcade-btn flex-1 border-[rgb(var(--grape-deep))] bg-accent py-2 text-sm text-white" onClick={close} data-testid="resume-rebirth">
             {t('bankruptcy.rebirth')} · +{fmt(resume.reliefGranted, 0)}
           </button>
         </div>

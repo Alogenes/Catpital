@@ -1,6 +1,7 @@
-import type { PrismaClient } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { tradingHoursSchema } from '../lib/tradingHours.js';
+import { dynamicsSchema } from '../market/sources/dynamics.js';
 
 const dec = z.string().regex(/^-?\d+(\.\d+)?$/);
 
@@ -13,6 +14,7 @@ export const marketSeedSchema = z.object({
   status: z.enum(['ACTIVE', 'HALTED', 'DELISTED']).default('ACTIVE'),
   adapterKey: z.string().optional(),
   adapterSymbol: z.string().optional(),
+  feedDelaySec: z.number().int().min(0).default(0),
   tradingHours: tradingHoursSchema,
   tickIntervalMs: z.number().int().min(100).default(1000),
   tickSize: dec,
@@ -43,6 +45,7 @@ export const marketSeedSchema = z.object({
       impactExponent: dec.optional(),
       impactVolBoost: dec.optional(),
       impactDecaySec: z.number().int().min(0).optional(),
+      dynamics: dynamicsSchema.optional(),
     })
     .optional(),
 });
@@ -60,7 +63,9 @@ export async function seedMarkets(db: PrismaClient, raw: unknown) {
     });
     if (engine) {
       // 种子里没写锚点时，更新不碰它：管理面板"设为新基准价"写进去的锚点重启后仍然有效
-      const { meanReversionTarget, ...rest } = engine;
+      const { meanReversionTarget, dynamics, ...base } = engine;
+      // 种子里去掉 dynamics = 退回旧模型（显式写 NULL，而不是保留库里的旧值）
+      const rest = { ...base, dynamics: dynamics ?? Prisma.DbNull };
       await db.marketEngineConfig.upsert({
         where: { marketId: market.id },
         create: { marketId: market.id, ...rest, meanReversionTarget: meanReversionTarget ?? null },

@@ -80,7 +80,7 @@ export function DanmakuInput({ market }: { market: string }) {
             sound.play('click');
             setHistoryOpen(true);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-candy-grape/50 bg-candy-grape/15 text-base shadow-[0_0_10px_-3px_#a77bff] transition-transform hover:-translate-y-0.5 hover:bg-candy-grape/25 active:scale-90"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-candy-grape/50 bg-candy-grape/15 text-base shadow-[0_0_10px_-3px_rgb(var(--grape))] transition-transform hover:-translate-y-0.5 hover:bg-candy-grape/25 active:scale-90"
           data-testid="danmaku-history-open"
         >
           📜
@@ -96,7 +96,7 @@ export function DanmakuInput({ market }: { market: string }) {
       />
       <button
         type="submit"
-        className="h-8 shrink-0 rounded-full bg-candy-grape px-3.5 text-sm font-bold text-white shadow-[0_2px_0_0_#6b4bc4] hover:brightness-110 disabled:opacity-40"
+        className="h-8 shrink-0 rounded-full bg-candy-grape px-3.5 text-sm font-bold text-white shadow-[0_2px_0_0_rgb(var(--grape-deep))] hover:brightness-110 disabled:opacity-40"
         disabled={!text.trim() || cooling}
       >
         {t('danmaku.send')}

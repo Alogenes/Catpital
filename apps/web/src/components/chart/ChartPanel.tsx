@@ -5,8 +5,10 @@ import type { MarketInfo } from '../../lib/api';
 import { decimalsOf, fmt, fmtPct } from '../../lib/format';
 import { focusMarket } from '../../realtime/bridge';
 import { useMarkets } from '../../stores/markets';
+import { openQuests, useQuests } from '../../stores/quests';
 import { type ChartType, type Interval, useSettings } from '../../stores/settings';
-import { codeLabel, mascotOf } from '../layout/MarketTabs';
+import { RegionBadge, codeLabel, mascotOf } from '../layout/MarketTabs';
+import { questProgressView } from '../../lib/quests';
 import { DanmakuInput } from '../social/DanmakuInput';
 import { DanmakuLayer } from './DanmakuLayer';
 import { PriceChart } from './PriceChart';
@@ -33,7 +35,10 @@ export function PriceTicker({ market }: { market: MarketInfo }) {
       <span className="flex items-center gap-1.5">
         <span className="text-xl md:text-2xl">{mascotOf(market.code, market.kind)}</span>
         <span className="leading-tight">
-          <span className="block text-base font-black tracking-wide">{codeLabel(market.code, market.kind)}</span>
+          <span className="block text-base font-black tracking-wide">
+            {codeLabel(market.code, market.kind)}
+            <RegionBadge market={market} className="ml-1 align-middle" />
+          </span>
           <span className="hidden text-[11px] text-ink-400 md:block">{name}</span>
         </span>
       </span>
@@ -48,6 +53,16 @@ export function PriceTicker({ market }: { market: MarketInfo }) {
         {fmtPct(change)}
       </span>
       <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${badge[0]}`}>{badge[1]}</span>
+      {Boolean(market.feedDelaySec) && (
+        <span
+          className="rounded-full bg-candy-sky/15 px-2 py-0.5 text-[11px] font-bold text-candy-sky"
+          title={t('market.delayedHint', { min: Math.round((market.feedDelaySec ?? 0) / 60) })}
+          data-testid="feed-delayed"
+        >
+          ⏱ {t('market.delayed', { min: Math.round((market.feedDelaySec ?? 0) / 60) })}
+        </span>
+      )}
+      <QuestChip code={market.code} />
       {market.feed === 'fallback' ? (
         <span className="rounded-full bg-candy-sun/15 px-2 py-0.5 text-[11px] font-bold text-candy-sun" title={t('market.fallbackHint')} data-testid="feed-fallback">
           🛟 {t('market.fallback')}
@@ -56,6 +71,28 @@ export function PriceTicker({ market }: { market: MarketInfo }) {
         <span className="hidden text-[11px] text-ink-500 xl:inline">{market.dataSource === 'LIVE_API' ? `📡 ${t('market.live')}` : `🎲 ${t('market.sim')}`}</span>
       )}
     </div>
+  );
+}
+
+/** 当前市场的圣诞任务：小标签显示进度，点一下打开任务页 */
+function QuestChip({ code }: { code: string }) {
+  const { t } = useTranslation();
+  const q = useQuests((s) => s.board?.quests.find((x) => x.market === code));
+  const phase = useQuests((s) => s.board?.phase);
+  if (!q || phase === 'upcoming') return null;
+  const { text } = questProgressView(q);
+  return (
+    <button
+      type="button"
+      onClick={openQuests}
+      className={`max-w-[220px] truncate rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+        q.done ? 'border-candy-mint/50 bg-candy-mint/10 text-candy-mint' : 'border-candy-grape/50 bg-candy-grape/15 text-ink-100 hover:bg-candy-grape/25'
+      }`}
+      title={t(`quests.items.${q.id}.title`)}
+      data-testid="quest-chip"
+    >
+      🎄 {t(`quests.items.${q.id}.title`)} · {q.done ? '✓' : text}
+    </button>
   );
 }
 
@@ -70,7 +107,7 @@ export function ChartPanel({ market, className = '' }: { market: MarketInfo; cla
   }, [market.code, interval]);
 
   const tab = (active: boolean) =>
-    `whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors md:px-2.5 md:py-1 md:text-xs ${active ? 'bg-candy-grape text-white shadow-[0_2px_0_0_#6b4bc4]' : 'text-ink-400 hover:text-ink-100'}`;
+    `whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors md:px-2.5 md:py-1 md:text-xs ${active ? 'bg-candy-grape text-white shadow-[0_2px_0_0_rgb(var(--grape-deep))]' : 'text-ink-400 hover:text-ink-100'}`;
 
   return (
     <section className={`bento flex min-h-0 flex-col overflow-hidden ${className}`}>

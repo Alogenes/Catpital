@@ -8,6 +8,7 @@ import { useFeed } from '../stores/feed';
 import { useMarkets } from '../stores/markets';
 import { useSession } from '../stores/session';
 import { useSettings } from '../stores/settings';
+import { useQuests } from '../stores/quests';
 
 // ---------------------------------------------------------------------------
 // K 线高频更新不走 React 状态：图表组件直接订阅这个轻量事件总线
@@ -117,6 +118,8 @@ function handle(msg: ServerMessage) {
 }
 
 async function handleUser(e: UserEvent) {
+  // 成交 / 平仓 / 强平都可能推进圣诞任务：稍后刷新一次进度
+  if (e.type === 'order' || e.type === 'liquidated' || e.type === 'position') useQuests.getState().refreshSoon();
   const session = useSession.getState();
   const feed = useFeed.getState();
   const vfx = useSettings.getState().vfx;

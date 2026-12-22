@@ -51,6 +51,10 @@ export interface MarketInfo {
   feed?: 'live' | 'fallback' | null;
   status: 'ACTIVE' | 'HALTED' | 'DELISTED';
   open: boolean;
+  /** 交易时段（只用到时区，判断国旗） */
+  tradingHours?: { timezone?: string } | null;
+  /** 外部行情的交易所延时（秒），0 / 缺省 = 实时 */
+  feedDelaySec?: number;
   price: string;
   initialPrice: string;
   tickSize: string;

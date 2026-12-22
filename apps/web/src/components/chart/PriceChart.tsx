@@ -19,7 +19,7 @@ import { decimalsOf } from '../../lib/format';
 import { onCandle, onHistoryReset } from '../../realtime/bridge';
 import { useSession } from '../../stores/session';
 import { useTradePreview } from '../../stores/tradePreview';
-import { type ChartType, type Interval, useSettings } from '../../stores/settings';
+import { type ChartType, type Interval, useResolvedTheme, useSettings } from '../../stores/settings';
 
 /**
  * 精度说明：lightweight-charts 的 API 只接受 JS number。
@@ -40,14 +40,38 @@ interface Bar {
   close: number;
 }
 
+/** 读主题色板里的 CSS 变量（"R G B"）→ rgba()；图表库不认 CSS 变量，只能在创建 / 切换皮肤时取值 */
+function themeColor(name: string, alpha = 1): string {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+  const [r, g, b] = raw.split(/\s+/).map(Number);
+  return raw ? `rgba(${r},${g},${b},${alpha})` : `rgba(167,123,255,${alpha})`;
+}
+
+/** 分时 / 面积图的线色跟随主题（圣诞是金色；不用红绿，避免和涨跌色混淆） */
+function accentOptions(type: ChartType) {
+  if (type === 'area') return { lineColor: themeColor('chart-line'), topColor: themeColor('chart-line', 0.35), bottomColor: themeColor('chart-line', 0.02) };
+  if (type === 'line') return { color: themeColor('chart-line') };
+  return {};
+}
+
+/** 坐标轴文字 / 网格 / 边框颜色跟随主题 */
+function chromeOptions() {
+  return {
+    layout: { textColor: themeColor('ink-400') },
+    grid: { vertLines: { color: themeColor('ink-600', 0.25) }, horzLines: { color: themeColor('ink-600', 0.25) } },
+    rightPriceScale: { borderColor: themeColor('ink-600', 0.5) },
+    timeScale: { borderColor: themeColor('ink-600', 0.5) },
+  };
+}
+
 function addSeries(chart: IChartApi, type: ChartType, up: string, down: string): ISeriesApi<SeriesType> {
   if (type === 'candle') {
     return chart.addCandlestickSeries({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down });
   }
   if (type === 'area') {
-    return chart.addAreaSeries({ lineColor: '#a77bff', topColor: 'rgba(167,123,255,0.4)', bottomColor: 'rgba(255,111,174,0.02)', lineWidth: 3 });
+    return chart.addAreaSeries({ ...accentOptions('area'), lineWidth: 3 });
   }
-  return chart.addLineSeries({ color: '#a77bff', lineWidth: 3 });
+  return chart.addLineSeries({ ...accentOptions('line'), lineWidth: 3 });
 }
 
 const toPoint = (type: ChartType, b: Bar) => (type === 'candle' ? b : { time: b.time, value: b.close });
@@ -78,6 +102,7 @@ export function PriceChart({ market, interval, chartType }: { market: MarketInfo
   const position = useSession((s) => s.positions[market.code]);
   const orders = useSession((s) => s.orders);
   const { up, down } = palette(redUp);
+  const theme = useResolvedTheme();
 
   // ---- 图表实例（只创建一次）----
   useEffect(() => {
@@ -115,6 +140,15 @@ export function PriceChart({ market, interval, chartType }: { market: MarketInfo
       seriesRef.current = null;
     };
   }, []);
+
+  // ---- 皮肤切换：只改颜色，不重建图表 / 不重新拉历史 ----
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    chart.applyOptions(chromeOptions());
+    seriesRef.current?.applyOptions(accentOptions(chartType));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 换图表类型时系列会按当前主题重建，这里只响应皮肤变化
+  }, [theme]);
 
   // ---- 系列（市场/周期/类型/配色变化时重建）+ 历史数据 + 实时订阅 ----
   useEffect(() => {

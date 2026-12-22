@@ -21,6 +21,7 @@ import { startRealtime } from './realtime/bridge';
 import { useMarkets, useSelectedMarket } from './stores/markets';
 import { type MeResponse, useSession } from './stores/session';
 import { type Settings, useSettings } from './stores/settings';
+import { Snowfall } from './components/xmas/Decor';
 
 /** Discord SDK 抛出的是 { code, message } 普通对象，不是 Error */
 function errorReason(e: unknown): string {
@@ -99,6 +100,7 @@ export default function App() {
 
   const overlays = (
     <>
+      <Snowfall />
       <BroadcastBanner />
       <FxLayer />
       <Toasts />

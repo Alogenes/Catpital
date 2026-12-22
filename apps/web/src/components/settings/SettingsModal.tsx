@@ -55,6 +55,26 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
             ))}
           </select>
         </label>
+        {/* 皮肤：自动（圣诞季换圣诞皮肤）/ 圣诞 / 经典；只存本机 */}
+        <div className="flex items-center justify-between gap-3 py-2.5" data-testid="theme-settings">
+          <span className="text-sm">🎨 {t('settings.theme')}</span>
+          <div className="flex gap-0.5 rounded-full bg-ink-850 p-0.5">
+            {(['auto', 'xmas', 'classic'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => s.update({ theme: mode })}
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
+                  s.theme === mode ? 'bg-candy-grape text-white shadow-[0_2px_0_0_rgb(var(--grape-deep))]' : 'text-ink-400 hover:text-ink-100'
+                }`}
+                aria-pressed={s.theme === mode}
+                data-testid={`theme-${mode}`}
+              >
+                {t(`settings.themes.${mode}`)}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="divide-y divide-ink-800">
           {toggles.map(([key, label]) => (
             <Toggle key={key} label={t(label)} checked={Boolean(s[key])} onChange={(v) => s.update({ [key]: v })} testId={`toggle-${key}`} />

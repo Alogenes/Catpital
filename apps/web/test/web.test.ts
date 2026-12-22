@@ -1,11 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { D, applyFill, impactQuote } from '@catpital/shared';
+import { D, XMAS_QUESTS, applyFill, impactQuote } from '@catpital/shared';
 import { LaneAllocator } from '../src/lib/danmakuLanes';
 import { budgetForPct, leveragePresets, leverageTier, sizeFromBudget } from '../src/lib/orderSizing';
 import { interpolate } from '../src/lib/rolling';
 import { fmt, fmtPct, fmtSigned, parseDec, sanitizeDecimalInput } from '../src/lib/format';
+import { fmtCountdown, questProgressView, questVars } from '../src/lib/quests';
+import { isXmasSeason, resolveTheme } from '../src/lib/theme';
 
 describe('format (Decimal only)', () => {
   it('groups thousands without float drift', () => {
@@ -141,5 +143,55 @@ describe('locales', () => {
     const missing = [...used].filter((k) => !base.has(k) && !base.has(`${k}.name`));
     expect(missing).toEqual([]);
     expect(used.size).toBeGreaterThan(30);
+  });
+});
+
+describe('christmas update', () => {
+  it('auto skin is festive from Dec 1 to Jan 6 only', () => {
+    expect(isXmasSeason(new Date(2026, 11, 1))).toBe(true);
+    expect(isXmasSeason(new Date(2026, 11, 31, 23, 59))).toBe(true);
+    expect(isXmasSeason(new Date(2027, 0, 6, 22))).toBe(true);
+    expect(isXmasSeason(new Date(2027, 0, 7))).toBe(false);
+    expect(isXmasSeason(new Date(2026, 10, 30))).toBe(false);
+    expect(resolveTheme('auto', new Date(2026, 11, 21))).toBe('xmas');
+    expect(resolveTheme('auto', new Date(2026, 6, 1))).toBe('classic');
+    expect(resolveTheme('classic', new Date(2026, 11, 21))).toBe('classic');
+    expect(resolveTheme('xmas', new Date(2026, 6, 1))).toBe('xmas');
+    expect(resolveTheme(undefined, new Date(2026, 6, 1))).toBe('classic');
+  });
+
+  it('countdown formats days and clamps at zero', () => {
+    const t = (k: string, o?: Record<string, unknown>) => `${o?.d}d ${o?.time}`;
+    expect(fmtCountdown(3 * 86400_000 + 4 * 3600_000 + 5 * 60_000 + 6_000, t)).toBe('3d 04:05:06');
+    expect(fmtCountdown(59_000, t)).toBe('00:00:59');
+    expect(fmtCountdown(-5_000, t)).toBe('00:00:00');
+  });
+
+  it('quest progress text and ratio per kind', () => {
+    const base = { id: 'x', market: 'M', done: false } as const;
+    expect(questProgressView({ ...base, kind: 'trades', current: '2', target: '5' })).toEqual({ ratio: 0.4, text: '2 / 5' });
+    expect(questProgressView({ ...base, kind: 'trades', current: '7', target: '5' }).text).toBe('5 / 5');
+    expect(questProgressView({ ...base, kind: 'volume', current: '5000', target: '20000' }).ratio).toBe(0.25);
+    expect(questProgressView({ ...base, kind: 'volume', current: '125000', target: '500000' }).text).toBe('125K / 500K');
+    // 亏损任务：当前值是已经亏到的最大比例
+    expect(questProgressView({ ...base, kind: 'lossRoe', current: '0.2', target: '0.5', param: '5' })).toEqual({ ratio: 0.4, text: '20.0% / 50%' });
+    expect(questVars({ ...base, kind: 'lossRoe', current: '0', target: '0.15', param: '5' })).toMatchObject({ target: '15%', param: '5' });
+    expect(questProgressView({ ...base, kind: 'profitStreak', current: '2', target: '3' }).text).toBe('2 / 3');
+    const roe = questProgressView({ ...base, kind: 'roe', current: '-0.3', target: '0.1' });
+    expect(roe.ratio).toBe(0);
+    expect(roe.text).toBe('0.0% / 10%');
+    expect(questVars({ ...base, kind: 'roe', current: '0', target: '0.1' }).target).toBe('10%');
+    expect(questVars({ ...base, kind: 'holdMinutes', current: '0', target: '1', param: '30' }).param).toBe('30');
+  });
+
+  it('every quest has a title and description in every language', () => {
+    const dir = join(__dirname, '../src/i18n/locales');
+    for (const lang of readdirSync(dir)) {
+      const j = JSON.parse(readFileSync(join(dir, lang, 'translation.json'), 'utf8'));
+      for (const q of XMAS_QUESTS) {
+        expect(j.quests.items[q.id]?.title, `${lang} ${q.id}`).toBeTruthy();
+        expect(j.quests.items[q.id]?.desc, `${lang} ${q.id}`).toMatch(/\{\{code\}\}/);
+      }
+    }
   });
 });

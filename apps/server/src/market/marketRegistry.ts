@@ -12,6 +12,7 @@ import { FallbackSource } from './sources/FallbackSource.js';
 import { LiveSource } from './sources/LiveSource.js';
 import type { PriceSource } from './sources/PriceSource.js';
 import { ProceduralSource } from './sources/ProceduralSource.js';
+import { parseDynamics } from './sources/dynamics.js';
 import { createFeed } from './sources/adapters/registry.js';
 
 type Logger = {
@@ -41,6 +42,7 @@ export function buildProceduralSource(m: Market, cfg: MarketEngineConfig, seed: 
       volumeVolCoupling: fromDb(cfg.volumeVolCoupling),
       timeScale: fromDb(cfg.timeScale),
       priceFloor: fromDb(cfg.priceFloor),
+      dynamics: parseDynamics(cfg.dynamics),
     },
     new DecimalRng(seed),
   );
@@ -169,7 +171,7 @@ export class MarketRegistry {
         this.log.warn({ err: err instanceof Error ? err.message : String(err), market: m.code }, 'live feed error'),
       );
       // 外部 API 超时 / 断流 / 限流时自动降级为程序随机行情，恢复后平滑切回
-      source = new FallbackSource(live, fallbackSimFor(m, cfg), fromDb(m.tickSize), this.log, m.code);
+      source = new FallbackSource(live, fallbackSimFor(m, cfg), fromDb(m.tickSize), this.log, m.code, { staleMs: live.staleMs });
     }
 
     const aggregator = new CandleAggregator(CANDLE_INTERVALS, await this.restoreCandles(m.id));

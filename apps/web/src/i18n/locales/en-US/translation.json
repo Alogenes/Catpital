@@ -38,7 +38,9 @@
     "news": "Breaking news",
     "noNews": "No news yet",
     "fallback": "Simulated",
-    "fallbackHint": "The live feed is unavailable, so simulated prices are filling in. Real prices return smoothly once the feed is back"
+    "fallbackHint": "The live feed is unavailable, so simulated prices are filling in. Real prices return smoothly once the feed is back",
+    "delayed": "{{min}}-min delay",
+    "delayedHint": "The exchange only offers free quotes delayed by {{min}} minutes, so prices here lag the real market by {{min}} minutes; trading hours are shifted to match"
   },
   "chart": {
     "candle": "Candles",
@@ -324,7 +326,13 @@
     },
     "bgmOff": "Off",
     "bgmSynth": "Built-in tune",
-    "bgmVolume": "Music volume"
+    "bgmVolume": "Music volume",
+    "theme": "Skin",
+    "themes": {
+      "auto": "Auto",
+      "xmas": "Christmas",
+      "classic": "Classic"
+    }
   },
   "fx": {
     "liquidated": "LIQUIDATED",
@@ -600,5 +608,85 @@
     "hint": "Server-wide reports from the last 24 hours · tap 👍 / 👎 again to undo",
     "empty": "All quiet for the last 24 hours · waiting for the first brave cat 🐾",
     "open": "Open the 24-hour feed"
+  },
+  "quests": {
+    "nav": "Xmas quests",
+    "title": "Christmas Quests",
+    "subtitle": "Finish all {{total}} quests before {{deadline}} to unlock the New Year gift at midnight 🎁",
+    "countdown": "{{time}} left",
+    "startsIn": "Starts in {{time}}",
+    "countdownDays": "{{d}}d {{time}}",
+    "ended": "The event is over — progress is locked",
+    "done": "Done",
+    "go": "Go",
+    "progress": "{{done}} / {{total}} done",
+    "note": "Limited-time event · only trades and closes during the event count · liquidated positions don’t count",
+    "toastDone": "🎄 Quest complete: {{title}}",
+    "toastAllDone": "🎁 All Christmas quests done! The New Year gift unlocks at midnight",
+    "gift": {
+      "title": "New Year Gift",
+      "tap": "Give it a tap",
+      "statusOpensIn": "Opens in {{time}}",
+      "statusPreparing": "Unlocked · being wrapped",
+      "statusExpired": "Expired",
+      "lockedTime": "Not yet! Your quests are done — come back at midnight to open it ({{time}} left)",
+      "lockedTimeMissing": "Not time yet, and {{n}} quests are still unfinished ({{time}} left)",
+      "lockedTasks": "The quests weren’t finished before the deadline, so this gift stays locked 😿",
+      "preparing": "Congrats! You qualify for the New Year gift — it’s still being wrapped and will arrive soon 🎁"
+    },
+    "items": {
+      "meow-streak": {
+        "title": "Triple Meow",
+        "desc": "Close {{target}} profitable trades in a row on {{code}} (a losing close or a liquidation resets the count)"
+      },
+      "woof-short": {
+        "title": "Short the Pup",
+        "desc": "Open shorts on {{code}} and close {{target}} of them in profit"
+      },
+      "fih-loss": {
+        "title": "Tuition Fee",
+        "desc": "With leverage up to {{param}}x, lose {{target}} of the margin on a single {{code}} trade (close it yourself; liquidations don’t count)"
+      },
+      "btc-maker": {
+        "title": "Patient Maker",
+        "desc": "Get {{target}} limit orders on {{code}} filled as a maker"
+      },
+      "eurusd-hold": {
+        "title": "Steady Hands",
+        "desc": "Hold a {{code}} position for {{param}} minutes before closing (no liquidation)"
+      },
+      "nvda-volume": {
+        "title": "GPU Whale",
+        "desc": "Trade a total volume of {{target}} on {{code}}"
+      },
+      "amd-roe": {
+        "title": "One Clean Shot",
+        "desc": "Close a single {{code}} trade with at least {{target}} return"
+      },
+      "intc-both": {
+        "title": "Both Ways",
+        "desc": "Close one long and one short on {{code}}, both in profit"
+      },
+      "san-loss": {
+        "title": "Cut Your Losses",
+        "desc": "With leverage up to {{param}}x, lose {{target}} of the margin on a single {{code}} trade (stop-losses count; liquidations don’t)"
+      },
+      "bbva-trades": {
+        "title": "Busy Trader",
+        "desc": "Get {{target}} orders filled on {{code}}"
+      },
+      "itx-leverage": {
+        "title": "Fashionably Leveraged",
+        "desc": "Open {{code}} with at least {{param}}x leverage and close safely {{target}} times"
+      },
+      "ibe-loss": {
+        "title": "Out of Power",
+        "desc": "With leverage up to {{param}}x, lose {{target}} of the margin on a single {{code}} trade (close it yourself; liquidations don’t count)"
+      },
+      "tef-roundtrip": {
+        "title": "Call and Callback",
+        "desc": "Complete {{target}} full open → close round trips on {{code}}"
+      }
+    }
   }
 }
