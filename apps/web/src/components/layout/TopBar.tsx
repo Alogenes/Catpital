@@ -97,9 +97,9 @@ export function TopBar({ onSettings }: { onSettings: () => void }) {
     <header ref={headerRef} className="bento relative z-[100] flex items-center gap-2 px-2.5 py-1.5 md:gap-3 md:px-4 md:py-2">
       <XmasLights />
       <div className="flex shrink-0 items-center gap-2">
-        <span className="relative animate-bob text-xl md:text-2xl">
+        <span className="relative animate-bob text-xl leading-none md:text-2xl">
           🐱
-          <SantaHat className="-left-[3px] -top-[11px] h-[18px] w-[24px] -rotate-12 md:-top-[13px] md:h-[21px] md:w-[28px]" />
+          <SantaHat />
         </span>
         <span className="hidden text-lg font-black tracking-wide md:inline">
           Cat<span className="bg-gradient-to-r from-candy-sun to-candy-pink bg-clip-text text-transparent">pital</span>
