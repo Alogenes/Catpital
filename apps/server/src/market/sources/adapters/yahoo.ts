@@ -127,6 +127,8 @@ export class YahooHub {
 }
 
 let shared: YahooHub | null = null;
+/** 全进程共用的 Yahoo 轮询器（Finnhub 美股也用它取参考价，合并在同一个请求里） */
+export const sharedYahooHub = () => (shared ??= new YahooHub());
 
 /** Yahoo 行情：所有 Yahoo 市场共用一个批量轮询器（见 YahooHub） */
 export class YahooFeed implements LiveFeed {
@@ -140,7 +142,7 @@ export class YahooFeed implements LiveFeed {
     private readonly opts: FeedOptions,
     hub?: YahooHub,
   ) {
-    this.hub = hub ?? (opts.fetchImpl ? new YahooHub(opts.fetchImpl, opts.pollIntervalMs) : (shared ??= new YahooHub()));
+    this.hub = hub ?? (opts.fetchImpl ? new YahooHub(opts.fetchImpl, opts.pollIntervalMs) : sharedYahooHub());
   }
 
   async start(onQuote: (q: FeedQuote) => void, onError: (err: unknown) => void) {

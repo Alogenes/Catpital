@@ -22,6 +22,8 @@ export interface PriceSource {
   start(): Promise<void>;
   stop(): Promise<void>;
   sample(now: Date): Quote | null;
+  /** 休市期间代替 sample() 调用：只更新 current() 的显示价并返回它，不产生行情；只有外部行情源实现 */
+  syncIdle?(now: Date): Decimal;
   /** 当前（最近一次输出的）价格 */
   current(): Decimal;
   /**

@@ -2,6 +2,7 @@ import { D, type Decimal, ZERO } from '@catpital/shared';
 import WebSocket from 'ws';
 import { parseLosslessJson } from '../../../lib/losslessJson.js';
 import type { FeedOptions, FeedQuote, LiveFeed } from './types.js';
+import type { YahooHub } from './yahoo.js';
 
 type FinnhubMsg =
   | { type: 'trade'; data: Array<{ p: string; v?: string; t: string; s: string }> }
@@ -154,15 +155,23 @@ function sharedHub(apiKey: string) {
 /**
  * Finnhub 实时成交（免费 key 即可）：外汇用 OANDA:EUR_USD 这类代码（约每秒一笔，v 恒为 0），美股直接用 NVDA、AMD。
  * 数字经无损解析保留原文字符串。所有 Finnhub 市场共用同一条连接（见 FinnhubHub）。
+ *
+ * Finnhub 只推送新成交，休市或刚启动时什么都没有。传入 reference 时同时订阅 Yahoo 的同名代码，
+ * 作为参考价（reference: true）：休市时显示正确的收盘价，Finnhub 没有成交时补上较新的价格。
  */
 export class FinnhubFeed implements LiveFeed {
   readonly key = 'finnhub';
+  /** 外汇 / 冷清时段偶尔停几十秒是正常的，不能据此切到模拟行情 */
+  readonly staleMs = 90_000;
+  readonly startupTimeoutMs = 20_000;
   private sub: Subscriber | null = null;
+  private refSub: Subscriber | null = null;
   private readonly hub: FinnhubHub;
 
   constructor(
     private readonly opts: FeedOptions,
     hub?: FinnhubHub,
+    private readonly reference?: YahooHub,
   ) {
     if (!opts.apiKey && !hub) throw new Error('Finnhub requires apiKey (FINNHUB_API_KEY)');
     this.hub = hub ?? sharedHub(opts.apiKey!);
@@ -172,11 +181,18 @@ export class FinnhubFeed implements LiveFeed {
     if (this.sub) return;
     this.sub = { onQuote, onError };
     this.hub.add(this.opts.symbol, this.sub);
+    if (this.reference) {
+      // 成交量只算 Finnhub 的，避免两边重复累计
+      this.refSub = { onQuote: (q) => onQuote({ ...q, volume: ZERO, reference: true }), onError };
+      this.reference.add(this.opts.symbol, this.refSub);
+    }
   }
 
   async stop() {
     if (!this.sub) return;
     this.hub.remove(this.opts.symbol, this.sub);
     this.sub = null;
+    if (this.refSub) this.reference?.remove(this.opts.symbol, this.refSub);
+    this.refSub = null;
   }
 }

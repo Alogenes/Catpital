@@ -34,6 +34,8 @@ export class FallbackSource implements PriceSource {
   private lastSampleAt: number | null = null;
   /** 最近一次休市后重新开市的时间：从这一刻起重新给外部源 staleMs 的宽限，不会一开盘就因为隔夜没成交被判断流 */
   private resumedAt: number | null = null;
+  /** 正处于休市（引擎在调用 syncIdle）：下一次 sample() 就是开盘 */
+  private idle = false;
   private overrides: SourceOverrides | null = null;
   private readonly startupTimeoutMs: number;
   private readonly staleMs: number;
@@ -76,9 +78,26 @@ export class FallbackSource implements PriceSource {
     return at !== null && nowMs - at < this.staleMs;
   }
 
+  /** 休市：显示价跟随真实收盘价；上一时段留下的模拟行情在拿到真实价格后作废 */
+  syncIdle(now: Date): Decimal {
+    this.idle = true;
+    if (this.mode === 'fallback') {
+      if (!this.live.hasReference && !this.liveFresh(now.getTime())) return this.emitted;
+      this.mode = 'live';
+      this.sim = null;
+      this.recoveringSince = null;
+    }
+    this.emitted = this.live.syncIdle(now);
+    return this.emitted;
+  }
+
   sample(now: Date): Quote | null {
     const nowMs = now.getTime();
     this.startedAt ??= nowMs;
+    if (this.idle) {
+      this.idle = false;
+      this.resumedAt = nowMs;
+    }
     if (this.lastSampleAt !== null && nowMs - this.lastSampleAt > this.staleMs) this.resumedAt = nowMs;
     this.lastSampleAt = nowMs;
 

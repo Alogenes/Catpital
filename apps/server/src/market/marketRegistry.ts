@@ -1,12 +1,13 @@
 import { CANDLE_INTERVALS, D, type Decimal, INTERVAL_MS, ZERO } from '@catpital/shared';
 import type { Market, MarketEngineConfig, PrismaClient } from '@prisma/client';
 import type { Notifier } from '../broadcast/notifier.js';
-import { fromDb, fromDbOpt } from '../lib/dec.js';
+import { fromDb, fromDbOpt, toDb } from '../lib/dec.js';
 import type { KeyedQueue } from '../lib/keyedQueue.js';
 import { DecimalRng } from '../lib/random.js';
 import type { RiskEngine } from '../trading/risk/riskEngine.js';
 import { type MarketSnapshot, toMarketSnapshot } from '../trading/types.js';
 import { CandleAggregator, type CandleState, bucketStart } from './candles/aggregator.js';
+import { fetchYahooHistory } from './candles/history.js';
 import { MarketEngine } from './marketEngine.js';
 import { FallbackSource } from './sources/FallbackSource.js';
 import { LiveSource } from './sources/LiveSource.js';
@@ -171,7 +172,10 @@ export class MarketRegistry {
         this.log.warn({ err: err instanceof Error ? err.message : String(err), market: m.code }, 'live feed error'),
       );
       // 外部 API 超时 / 断流 / 限流时自动降级为程序随机行情，恢复后平滑切回
-      source = new FallbackSource(live, fallbackSimFor(m, cfg), fromDb(m.tickSize), this.log, m.code, { staleMs: live.staleMs });
+      source = new FallbackSource(live, fallbackSimFor(m, cfg), fromDb(m.tickSize), this.log, m.code, {
+        staleMs: live.staleMs,
+        startupTimeoutMs: live.startupTimeoutMs,
+      });
     }
 
     const aggregator = new CandleAggregator(CANDLE_INTERVALS, await this.restoreCandles(m.id));
@@ -252,6 +256,39 @@ export class MarketRegistry {
         await e.start();
       } catch (err) {
         this.log.error({ err, market: this.snapshots.get(id)?.code }, 'failed to start market engine');
+      }
+    }
+    // 后台进行，不拖慢启动；失败只影响历史图表
+    void this.backfillStockCandles().catch((err) => this.log.warn({ err }, 'candle backfill failed'));
+  }
+
+  /** 给 Finnhub 美股补历史 K 线（见 fetchYahooHistory）：只新增缺少的，不覆盖已有的 */
+  private async backfillStockCandles() {
+    const stocks = await this.db.market.findMany({
+      where: { id: { in: [...this.engines.keys()] }, dataSource: 'LIVE_API', adapterKey: 'finnhub', NOT: { adapterSymbol: { contains: ':' } } },
+    });
+    for (const m of stocks) {
+      if (!m.adapterSymbol) continue;
+      try {
+        const now = (this.clock?.() ?? new Date()).getTime();
+        const candles = await fetchYahooHistory(m.adapterSymbol, fromDb(m.tickSize), now);
+        const { count } = await this.db.candle.createMany({
+          data: candles.map((c) => ({
+            marketId: m.id,
+            interval: c.interval,
+            openTime: new Date(c.openTime),
+            open: toDb(c.open),
+            high: toDb(c.high),
+            low: toDb(c.low),
+            close: toDb(c.close),
+            volume: toDb(c.volume),
+            tradeCount: c.tradeCount,
+          })),
+          skipDuplicates: true,
+        });
+        if (count > 0) this.log.info({ market: m.code, count }, 'backfilled candles');
+      } catch (err) {
+        this.log.warn({ err: err instanceof Error ? err.message : String(err), market: m.code }, 'candle backfill failed');
       }
     }
   }

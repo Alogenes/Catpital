@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DecimalRng } from '../src/lib/random.js';
 import { isMarketOpen } from '../src/lib/tradingHours.js';
+import { fetchYahooHistory } from '../src/market/candles/history.js';
 import { FallbackSource } from '../src/market/sources/FallbackSource.js';
 import { LiveSource } from '../src/market/sources/LiveSource.js';
 import { type ProceduralParams, ProceduralSource } from '../src/market/sources/ProceduralSource.js';
@@ -247,6 +248,70 @@ describe('FallbackSource after a market reopens', () => {
     // 开盘后真的一直没有报价，宽限期过了才降级
     src.sample(new Date(reopen + 21_000));
     expect(src.mode).toBe('fallback');
+  });
+
+  const stockSource = async (lastPrice: string) => {
+    const feed = new SilentFeed();
+    const live = new LiveSource(feed, { lastPrice: D(lastPrice), tickSize: D('0.01') }, () => {});
+    const sim = (from: ReturnType<typeof D>) =>
+      new ProceduralSource(
+        { initialPrice: from, lastPrice: from, tickSize: D('0.01'), lotSize: D('0.01'), tickIntervalMs: 1000 },
+        { drift: ZERO, volatility: D('0.3'), meanReversionSpeed: ZERO, meanReversionTarget: null, jumpIntensity: ZERO, jumpMean: ZERO, jumpStdDev: ZERO, baseVolume: ONE, volumeVolCoupling: ONE, timeScale: ONE, priceFloor: D('0.01') },
+        new DecimalRng(1),
+      );
+    const src = new FallbackSource(live, sim, D('0.01'), { info: vi.fn(), warn: vi.fn() }, 'NVDA', { staleMs: 90_000, startupTimeoutMs: 20_000 });
+    await src.start();
+    const quote = (price: string, ts: number, reference = false) => feed.push!({ price: D(price), volume: ZERO, ts: new Date(ts), reference });
+    const at = (ms: number) => {
+      vi.setSystemTime(t0 + ms);
+      return new Date(t0 + ms);
+    };
+    return { src, quote, at };
+  };
+
+  it('shows the official close while the market is closed, then opens on the newest trade', async () => {
+    const { src, quote, at } = await stockSource('209.76'); // 库里留下的旧价
+    expect(src.syncIdle(at(0)).toFixed()).toBe('209.76'); // 还没有报价：保持原价
+    quote('141.44', t0 - 17 * 3600_000, true);
+    expect(src.syncIdle(at(1_000)).toFixed()).toBe('141.44');
+    expect(src.current().toFixed()).toBe('141.44');
+    // 盘前成交不改变休市显示价，但开盘第一笔用它
+    quote('142.10', t0 + 2_000);
+    expect(src.syncIdle(at(3_000)).toFixed()).toBe('141.44');
+    // 休市期间启动、很久后才开盘：开盘第一秒不会切到模拟行情
+    expect(src.sample(at(3600_000))!.price.toFixed()).toBe('142.1');
+    expect(src.mode).toBe('live');
+  });
+
+  it('ignores a reference quote older than the last trade and still detects a dead feed', async () => {
+    const { src, quote, at } = await stockSource('140');
+    quote('142', t0);
+    expect(src.sample(at(1_000))!.price.toFixed()).toBe('142');
+    at(60_000);
+    quote('141', t0 - 5_000, true);
+    expect(src.sample(at(60_000))).toBeNull(); // 60 秒没成交：仍是真实行情，且不会退回更旧的价格
+    expect(src.mode).toBe('live');
+    src.sample(at(91_000));
+    expect(src.mode).toBe('fallback');
+    // 收盘后拿真实收盘价替换模拟价
+    expect(src.syncIdle(at(92_000)).toFixed()).toBe('141');
+    expect(src.mode).toBe('live');
+  });
+
+  it('adds a Yahoo reference to Finnhub stocks without double counting volume', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify({ spark: { result: [{ symbol: 'NVDA', response: [{ meta: { regularMarketPrice: 141.44, regularMarketVolume: 9, regularMarketTime: 1797871487 } }] }] } })),
+    ) as unknown as typeof fetch;
+    const yahoo = new YahooHub(fetchImpl, 60_000);
+    const feed = new FinnhubFeed({ symbol: 'NVDA' }, new FinnhubHub('k', (url) => new FakeSocket(url)), yahoo);
+    const quotes: FeedQuote[] = [];
+    await feed.start((q) => quotes.push(q), () => {});
+    await vi.waitFor(() => expect(quotes).toHaveLength(1));
+    expect(quotes[0]).toMatchObject({ reference: true });
+    expect(quotes[0]!.price.toFixed()).toBe('141.44');
+    expect(quotes[0]!.volume.isZero()).toBe(true);
+    await feed.stop();
+    expect(yahoo.symbols()).toEqual([]);
   });
 });
 
@@ -514,5 +579,24 @@ describe('quest progress', () => {
     expect(giftState(new Date('2026-12-30T12:00:00Z'), true)).toBe('locked-time');
     expect(giftState(new Date('2027-01-01T12:00:00Z'), false)).toBe('locked-tasks');
     expect(giftState(new Date('2027-01-01T12:00:00Z'), true)).toBe('preparing');
+  });
+});
+
+describe('fetchYahooHistory', () => {
+  it('merges bars into aligned candles, skipping empty, placeholder and unfinished ones', async () => {
+    const t = Date.parse('2026-12-21T14:30:00Z') / 1000;
+    const minute = {
+      timestamp: [t, t + 60, t + 120, t + 180, t + 300],
+      indicators: { quote: [{ open: [10.004, 11, null, 12, 13], high: [12, 15, null, 12, 13], low: [9, 10, null, 12, 13], close: [11, 14.006, null, 12, 13], volume: [5, 6, null, 0, 7] }] },
+    };
+    const fetchImpl = vi.fn(async (url: string) =>
+      new Response(JSON.stringify({ chart: { result: url.includes('interval=1m') ? [minute] : null } })),
+    ) as unknown as typeof fetch;
+    // 14:35 那一分钟已收盘，但 14:35 的 M5 还没有
+    const out = await fetchYahooHistory('AMD', D('0.01'), (t + 360) * 1000, fetchImpl);
+    expect(out.filter((c) => c.interval === 'M1').map((c) => c.openTime / 1000 - t)).toEqual([0, 60, 300]);
+    const m5 = out.filter((c) => c.interval === 'M5');
+    expect(m5).toHaveLength(1);
+    expect([m5[0]!.open, m5[0]!.high, m5[0]!.low, m5[0]!.close, m5[0]!.volume].map((x) => x.toFixed())).toEqual(['10', '15', '9', '14.01', '11']);
   });
 });

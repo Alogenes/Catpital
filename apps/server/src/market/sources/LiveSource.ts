@@ -21,6 +21,8 @@ interface Shock {
 export class LiveSource implements PriceSource {
   readonly kind = 'LIVE_API' as const;
   private latest: FeedQuote | null = null;
+  /** 备用源给的正式时段价格（见 FeedQuote.reference） */
+  private reference: Decimal | null = null;
   private pendingVolume = ZERO;
   private emitted: Decimal;
   private dirty = false;
@@ -38,6 +40,11 @@ export class LiveSource implements PriceSource {
 
   async start() {
     await this.feed.start((q) => {
+      if (q.reference) {
+        this.reference = q.price;
+        // 备用源反复返回同一笔旧成交时不算新报价，否则会掩盖主源断流
+        if (this.latest && q.ts.getTime() <= this.latest.ts.getTime()) return;
+      }
       this.latest = q;
       this.lastQuoteAt = Date.now();
       this.pendingVolume = this.pendingVolume.plus(q.volume);
@@ -58,7 +65,26 @@ export class LiveSource implements PriceSource {
     return this.feed.staleMs;
   }
 
+  get startupTimeoutMs(): number | undefined {
+    return this.feed.startupTimeoutMs;
+  }
+
+  get hasReference() {
+    return this.reference !== null;
+  }
+
   setOverrides(_: SourceOverrides) {}
+
+  /** 休市时的显示价：优先正式收盘价，不受盘前盘后零星成交影响；还没有任何报价时保持原价 */
+  syncIdle(now: Date): Decimal {
+    const base = this.reference ?? this.latest?.price;
+    if (base) this.emitted = this.quantize(base.mul(this.shockFactor(now.getTime())));
+    return this.emitted;
+  }
+
+  private quantize(price: Decimal) {
+    return dmax(this.spec.tickSize, roundToStep(price, this.spec.tickSize, 'nearest'));
+  }
 
   /** 最近一次外部报价（不含事件冲击层）；从未收到为 null */
   latestPrice(): Decimal | null {
@@ -76,8 +102,7 @@ export class LiveSource implements PriceSource {
   sample(now: Date): Quote | null {
     // 有冲击层时即使无新推送也要输出（冲击在衰减）
     if (!this.latest || (!this.dirty && this.shocks.length === 0)) return null;
-    const raw = this.latest.price.mul(this.shockFactor(now.getTime()));
-    const price = dmax(this.spec.tickSize, roundToStep(raw, this.spec.tickSize, 'nearest'));
+    const price = this.quantize(this.latest.price.mul(this.shockFactor(now.getTime())));
     const volume = this.pendingVolume;
     this.pendingVolume = ZERO;
     this.dirty = false;
@@ -88,7 +113,7 @@ export class LiveSource implements PriceSource {
   applyGap(gapPercent: Decimal, now: Date, durationSec: number): Decimal {
     this.shocks.push({ factor: ONE.plus(gapPercent), startedAt: now.getTime(), durationMs: Math.max(1, durationSec) * 1000 });
     const base = this.latest?.price ?? this.emitted;
-    this.emitted = dmax(this.spec.tickSize, roundToStep(base.mul(this.shockFactor(now.getTime())), this.spec.tickSize, 'nearest'));
+    this.emitted = this.quantize(base.mul(this.shockFactor(now.getTime())));
     return this.emitted;
   }
 }

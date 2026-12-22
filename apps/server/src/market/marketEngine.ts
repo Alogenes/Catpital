@@ -114,10 +114,19 @@ export class MarketEngine {
   async tick(now: Date) {
     // 暂停：价格冻结，不跑风控（持仓不会被强平 / 触发止盈止损，限价单也不成交）
     if (this.market.status !== 'ACTIVE') return;
-    if (!isMarketOpen(this.market.tradingHours, now)) return;
+    if (!isMarketOpen(this.market.tradingHours, now)) return this.syncIdle(now);
     const q = this.source.sample(now);
     if (!q) return;
     await this.processPrice(q.price, q.volume, now, {});
+  }
+
+  /** 休市：只校正显示价并存库（重启后不会又显示旧价），不推送行情、不画 K 线、不跑风控 */
+  private async syncIdle(now: Date) {
+    if (!this.source.syncIdle) return;
+    const before = this.source.current();
+    const price = this.source.syncIdle(now);
+    if (price.eq(before)) return;
+    await this.deps.db.market.update({ where: { id: this.market.id }, data: { lastPrice: toDb(price) } });
   }
 
   private async processPrice(price: Decimal, volume: Decimal, now: Date, ctx: PriceContext & { gap?: boolean }) {
